@@ -1,0 +1,2850 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#4361ee">
+    <title>VisioPro</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800;14..32,900&display=swap" rel="stylesheet">
+    <style>
+/* ============================================================
+   1. DESIGN TOKENS
+   ============================================================ */
+:root {
+    --brand-50: #eef2ff; --brand-100: #e0e7ff; --brand-200: #c7d2fe;
+    --brand-300: #a5b4fc; --brand-400: #818cf8; --brand-500: #6366f1;
+    --brand-600: #4f46e5; --brand-700: #4338ca; --brand-800: #3730a3; --brand-900: #312e81;
+
+    --n-0: #ffffff; --n-50: #f8fafc; --n-100: #f1f5f9; --n-200: #e2e8f0;
+    --n-300: #cbd5e1; --n-400: #94a3b8; --n-500: #64748b; --n-600: #475569;
+    --n-700: #334155; --n-800: #1e293b; --n-900: #0f172a; --n-950: #020617;
+
+    --success: #10b981; --success-bg: #d1fae5;
+    --warning: #f59e0b; --warning-bg: #fef3c7;
+    --danger:  #ef4444; --danger-bg:  #fee2e2;
+    --info:    #3b82f6; --info-bg:    #dbeafe;
+
+    --violet: #8b5cf6; --pink: #ec4899; --cyan: #06b6d4; --lime: #84cc16;
+
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --surface-3: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --text-subtle: #94a3b8;
+
+    --sh-xs: 0 1px 2px rgba(15,23,42,.05);
+    --sh-sm: 0 2px 4px rgba(15,23,42,.06), 0 1px 2px rgba(15,23,42,.04);
+    --sh-md: 0 4px 12px rgba(15,23,42,.08), 0 2px 4px rgba(15,23,42,.04);
+    --sh-lg: 0 12px 24px rgba(15,23,42,.10), 0 4px 8px rgba(15,23,42,.05);
+    --sh-xl: 0 24px 48px rgba(15,23,42,.14), 0 8px 16px rgba(15,23,42,.06);
+    --sh-brand: 0 8px 24px rgba(79,70,229,.25);
+
+    --r-xs: 6px; --r-sm: 8px; --r-md: 12px; --r-lg: 16px;
+    --r-xl: 20px; --r-2xl: 24px; --r-3xl: 32px; --r-full: 9999px;
+
+    --s-1: .25rem; --s-2: .5rem; --s-3: .75rem; --s-4: 1rem;
+    --s-5: 1.25rem; --s-6: 1.5rem; --s-8: 2rem; --s-10: 2.5rem;
+    --s-12: 3rem; --s-16: 4rem;
+
+    --ease: cubic-bezier(.4,0,.2,1);
+    --ease-spring: cubic-bezier(.34,1.56,.64,1);
+    --dur-fast: 150ms;
+    --dur: 250ms;
+    --dur-slow: 400ms;
+
+    --sidebar-w: 264px;
+    --sidebar-w-collapsed: 72px;
+    --header-h: 64px;
+}
+
+html[data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #111a2e;
+    --surface-2: #0f172a;
+    --surface-3: #1e293b;
+    --border: #1e293b;
+    --border-strong: #334155;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --text-subtle: #64748b;
+    --sh-xs: 0 1px 2px rgba(0,0,0,.3);
+    --sh-sm: 0 2px 4px rgba(0,0,0,.4);
+    --sh-md: 0 4px 12px rgba(0,0,0,.5);
+    --sh-lg: 0 12px 24px rgba(0,0,0,.55);
+    --sh-xl: 0 24px 48px rgba(0,0,0,.6);
+}
+
+/* ============================================================
+   2. RESET
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+    transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+img, svg { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: none; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+
+:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 2px; border-radius: var(--r-xs); }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: var(--r-full);
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--n-400); background-clip: content-box; }
+
+.hidden { display: none !important; }
+
+/* ============================================================
+   3. APP SHELL
+   ============================================================ */
+.app {
+    display: grid;
+    grid-template-columns: var(--sidebar-w) 1fr;
+    grid-template-rows: var(--header-h) 1fr;
+    grid-template-areas: "sidebar header" "sidebar main";
+    min-height: 100vh;
+    transition: grid-template-columns var(--dur) var(--ease);
+}
+.app.sidebar-collapsed { grid-template-columns: var(--sidebar-w-collapsed) 1fr; }
+
+/* ============================================================
+   4. SIDEBAR
+   ============================================================ */
+.sidebar {
+    grid-area: sidebar;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 50;
+    transition: all var(--dur) var(--ease);
+}
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    padding: var(--s-4);
+    height: var(--header-h);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    transition: padding var(--dur) var(--ease);
+}
+.brand-logo {
+    width: 36px; height: 36px;
+    border-radius: var(--r-md);
+    background: linear-gradient(135deg, var(--brand-500), var(--violet));
+    display: grid; place-items: center;
+    color: #fff; font-weight: 800; font-size: 1rem;
+    flex-shrink: 0;
+    box-shadow: var(--sh-brand);
+    transition: transform var(--dur) var(--ease-spring);
+    overflow: hidden;
+}
+.brand-logo img { width: 100%; height: 100%; object-fit: cover; }
+.brand-logo:hover { transform: rotate(-6deg) scale(1.05); }
+.brand-text {
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: -.02em;
+    white-space: nowrap;
+    background: linear-gradient(135deg, var(--brand-600), var(--violet));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    transition: opacity var(--dur) var(--ease);
+}
+.app.sidebar-collapsed .brand-text { opacity: 0; pointer-events: none; }
+
+.sidebar-nav {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: var(--s-3) var(--s-2);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+}
+.nav-section-label {
+    font-size: .65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--text-subtle);
+    padding: var(--s-3) var(--s-3) var(--s-2);
+    white-space: nowrap;
+    transition: opacity var(--dur) var(--ease);
+}
+.app.sidebar-collapsed .nav-section-label { opacity: 0; }
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    padding: var(--s-3);
+    border-radius: var(--r-md);
+    color: var(--text-muted);
+    font-size: .875rem;
+    font-weight: 500;
+    cursor: pointer;
+    position: relative;
+    transition: all var(--dur-fast) var(--ease);
+    white-space: nowrap;
+    width: 100%;
+    text-align: left;
+    border: 1px solid transparent;
+}
+.nav-item:hover { background: var(--surface-3); color: var(--text); transform: translateX(2px); }
+.nav-item.active {
+    background: linear-gradient(135deg, var(--brand-500), var(--brand-600));
+    color: #fff;
+    box-shadow: var(--sh-brand);
+}
+.nav-item.active::before {
+    content: '';
+    position: absolute;
+    left: -8px; top: 50%;
+    transform: translateY(-50%);
+    width: 3px; height: 20px;
+    background: var(--brand-500);
+    border-radius: var(--r-full);
+}
+.nav-icon { width: 20px; height: 20px; display: grid; place-items: center; font-size: .95rem; flex-shrink: 0; }
+.nav-label { flex: 1; transition: opacity var(--dur) var(--ease); }
+.app.sidebar-collapsed .nav-label { opacity: 0; pointer-events: none; }
+.nav-badge {
+    padding: 2px 6px;
+    border-radius: var(--r-full);
+    font-size: .65rem;
+    font-weight: 700;
+    background: var(--success);
+    color: #fff;
+}
+.app.sidebar-collapsed .nav-badge { display: none; }
+
+/* ✅ Chevron rotatif quand sous-menu ouvert */
+.nav-item > .fa-chevron-down {
+    transition: transform var(--dur) var(--ease);
+    transform-origin: center;
+}
+.nav-item.open > .fa-chevron-down { transform: rotate(180deg); }
+
+.nav-sub {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--dur) var(--ease);
+    margin-left: var(--s-6);
+    border-left: 1px solid var(--border);
+    padding-left: var(--s-3);
+}
+.nav-item.open + .nav-sub { grid-template-rows: 1fr; }
+.nav-sub-inner { overflow: hidden; display: flex; flex-direction: column; gap: 2px; padding: var(--s-1) 0; }
+.nav-sub a {
+    display: flex; align-items: center; gap: var(--s-2);
+    padding: var(--s-2) var(--s-3);
+    border-radius: var(--r-sm);
+    font-size: .8rem;
+    color: var(--text-muted);
+    transition: all var(--dur-fast) var(--ease);
+}
+.nav-sub a:hover { background: var(--surface-3); color: var(--brand-600); }
+.nav-sub a i { width: 14px; font-size: .7rem; color: var(--brand-400); }
+.app.sidebar-collapsed .nav-sub { display: none; }
+
+.sidebar-footer {
+    flex-shrink: 0;
+    padding: var(--s-3);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+}
+.user-chip {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    padding: var(--s-2);
+    border-radius: var(--r-md);
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease);
+    min-width: 0;
+}
+.user-chip:hover { background: var(--surface-3); }
+.user-avatar { position: relative; width: 36px; height: 36px; flex-shrink: 0; }
+.user-avatar img {
+    width: 100%; height: 100%;
+    border-radius: var(--r-full);
+    object-fit: cover;
+    border: 2px solid var(--surface);
+    box-shadow: var(--sh-sm);
+}
+.user-status {
+    position: absolute;
+    bottom: -2px; right: -2px;
+    width: 12px; height: 12px;
+    border-radius: var(--r-full);
+    background: var(--success);
+    border: 2px solid var(--surface);
+    animation: pulseDot 2s ease-in-out infinite;
+}
+@keyframes pulseDot {
+    0%,100% { box-shadow: 0 0 0 0 rgba(16,185,129,.5); }
+    50% { box-shadow: 0 0 0 4px rgba(16,185,129,0); }
+}
+.user-meta { min-width: 0; flex: 1; transition: opacity var(--dur) var(--ease); }
+.app.sidebar-collapsed .user-meta { opacity: 0; pointer-events: none; }
+.user-name { font-size: .85rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-role { font-size: .7rem; color: var(--text-subtle); display: flex; align-items: center; gap: 4px; }
+.user-role i { font-size: .5rem; color: var(--success); }
+.btn-icon {
+    width: 36px; height: 36px;
+    display: grid; place-items: center;
+    border-radius: var(--r-md);
+    color: var(--text-muted);
+    transition: all var(--dur-fast) var(--ease);
+    flex-shrink: 0;
+}
+.btn-icon:hover { background: var(--surface-3); color: var(--danger); }
+
+/* ============================================================
+   5. HEADER
+   ============================================================ */
+.header {
+    grid-area: header;
+    background: color-mix(in srgb, var(--surface) 85%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    padding: 0 var(--s-4);
+    position: sticky; top: 0;
+    z-index: 40;
+}
+.btn-menu {
+    width: 40px; height: 40px;
+    display: grid; place-items: center;
+    border-radius: var(--r-md);
+    color: var(--text-muted);
+    transition: all var(--dur-fast) var(--ease);
+}
+.btn-menu:hover { background: var(--surface-3); color: var(--text); }
+
+.breadcrumb { display: flex; align-items: center; gap: var(--s-2); font-size: .85rem; color: var(--text-muted); }
+.breadcrumb .current { color: var(--text); font-weight: 600; }
+.breadcrumb i { font-size: .6rem; opacity: .5; }
+.header-spacer { flex: 1; }
+
+.search-trigger {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    padding: var(--s-2) var(--s-4);
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    border-radius: var(--r-full);
+    color: var(--text-muted);
+    font-size: .85rem;
+    min-width: 280px;
+    transition: all var(--dur-fast) var(--ease);
+}
+.search-trigger:hover { background: var(--surface); border-color: var(--brand-300); box-shadow: var(--sh-sm); }
+.search-trigger kbd {
+    margin-left: auto;
+    padding: 2px 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-xs);
+    font-size: .7rem;
+    font-family: inherit;
+    color: var(--text-subtle);
+}
+
+.header-actions { display: flex; align-items: center; gap: var(--s-1); }
+.btn-header {
+    width: 40px; height: 40px;
+    display: grid; place-items: center;
+    border-radius: var(--r-md);
+    color: var(--text-muted);
+    position: relative;
+    transition: all var(--dur-fast) var(--ease);
+}
+.btn-header:hover { background: var(--surface-3); color: var(--text); }
+
+/* ============================================================
+   6. MAIN
+   ============================================================ */
+.main {
+    grid-area: main;
+    padding: var(--s-6);
+    overflow-y: auto;
+    overflow-x: hidden;
+    max-height: calc(100vh - var(--header-h));
+}
+@media (min-width: 1400px) { .main { padding: var(--s-8); } }
+
+.page-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-bottom: var(--s-6);
+    flex-wrap: wrap;
+}
+.page-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    background: linear-gradient(135deg, var(--text), var(--brand-600));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.page-subtitle { font-size: .85rem; color: var(--text-muted); margin-top: var(--s-1); }
+
+/* ============================================================
+   7. CLIENT HERO
+   ============================================================ */
+.client-hero {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: var(--s-4);
+    margin-bottom: var(--s-5);
+}
+@media (max-width: 1024px) { .client-hero { grid-template-columns: 1fr; } }
+
+.client-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+    padding: var(--s-5);
+    box-shadow: var(--sh-sm);
+}
+.client-identity {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+.client-avatar-lg {
+    width: 80px; height: 80px;
+    border-radius: var(--r-full);
+    background: linear-gradient(135deg, var(--brand-500), var(--violet));
+    display: grid; place-items: center;
+    margin-bottom: var(--s-3);
+    color: #fff;
+    font-size: 2rem;
+    box-shadow: var(--sh-brand);
+}
+.client-name-lg {
+    font-size: 1.35rem;
+    font-weight: 800;
+    margin-bottom: var(--s-2);
+    letter-spacing: -.02em;
+}
+.client-id {
+    color: var(--text-muted);
+    font-size: .8rem;
+    background: var(--surface-3);
+    padding: var(--s-1) var(--s-3);
+    border-radius: var(--r-full);
+    display: inline-block;
+    margin-bottom: var(--s-3);
+    font-weight: 500;
+}
+.client-status-badge {
+    padding: var(--s-2) var(--s-4);
+    border-radius: var(--r-full);
+    font-weight: 700;
+    font-size: .8rem;
+}
+.client-status-badge.active {
+    background: var(--success-bg);
+    color: #047857;
+    border: 1px solid rgba(16,185,129,.3);
+}
+.client-status-badge.inactive {
+    background: var(--danger-bg);
+    color: #b91c1c;
+    border: 1px solid rgba(239,68,68,.3);
+}
+html[data-theme="dark"] .client-status-badge.active { background: rgba(16,185,129,.15); color: #34d399; }
+html[data-theme="dark"] .client-status-badge.inactive { background: rgba(239,68,68,.15); color: #f87171; }
+
+.client-overview {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s-3);
+    height: 100%;
+}
+@media (max-width: 768px) { .client-overview { grid-template-columns: 1fr; } }
+
+.overview-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: var(--s-4);
+    background: var(--surface-2);
+    border-radius: var(--r-lg);
+    transition: transform var(--dur-fast) var(--ease);
+}
+.overview-item:hover { transform: translateY(-2px); }
+.overview-icon {
+    width: 44px; height: 44px;
+    border-radius: var(--r-full);
+    background: linear-gradient(135deg, var(--brand-500), var(--brand-600));
+    display: grid; place-items: center;
+    margin-bottom: var(--s-2);
+    color: #fff;
+    font-size: .95rem;
+}
+.overview-value {
+    font-size: 1.1rem;
+    font-weight: 800;
+    margin-bottom: var(--s-1);
+    font-variant-numeric: tabular-nums;
+}
+.overview-label { font-size: .78rem; color: var(--text-muted); font-weight: 500; }
+
+/* ============================================================
+   8. STATUS CONTROL
+   ============================================================ */
+.status-control {
+    background: var(--surface);
+    border-radius: var(--r-xl);
+    padding: var(--s-4) var(--s-5);
+    margin-bottom: var(--s-5);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    border: 1px solid var(--border);
+    box-shadow: var(--sh-sm);
+}
+.status-control-label {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-weight: 700;
+    font-size: .9rem;
+}
+.status-select-wrapper { position: relative; min-width: 240px; }
+.status-select {
+    width: 100%;
+    padding: var(--s-2) var(--s-8) var(--s-2) var(--s-4);
+    border-radius: var(--r-full);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-weight: 600;
+    font-size: .85rem;
+    appearance: none;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+}
+.status-select:focus {
+    outline: none;
+    border-color: var(--brand-400);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-500) 15%, transparent);
+}
+.status-select:disabled { background-color: var(--surface-3); cursor: not-allowed; opacity: .7; }
+
+.current-status {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    padding: var(--s-2) var(--s-4);
+    background: var(--surface-3);
+    border-radius: var(--r-full);
+    font-weight: 600;
+    font-size: .82rem;
+}
+.status-indicator {
+    width: 8px; height: 8px;
+    border-radius: var(--r-full);
+    background: var(--brand-500);
+}
+
+.current-status.nouvelle-vente { background: var(--brand-100); color: var(--brand-700); }
+.current-status.lunette-disponible { background: var(--success-bg); color: #047857; }
+.current-status.livre { background: var(--brand-100); color: var(--brand-700); }
+.current-status.perdu { background: var(--warning-bg); color: #92400e; }
+.current-status.cancel { background: var(--danger-bg); color: #b91c1c; }
+
+/* ============================================================
+   9. TABS
+   ============================================================ */
+.tabs-container {
+    display: flex;
+    gap: var(--s-1);
+    background: var(--surface);
+    padding: var(--s-1);
+    border-radius: var(--r-full);
+    margin-bottom: var(--s-5);
+    border: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+    box-shadow: var(--sh-sm);
+}
+.tabs-container::-webkit-scrollbar { display: none; }
+@media (max-width: 768px) {
+    .tabs-container {
+        position: sticky;
+        top: calc(var(--header-h) + var(--s-2));
+        z-index: 30;
+        background: color-mix(in srgb, var(--surface) 95%, transparent);
+        backdrop-filter: blur(10px);
+    }
+}
+.tab-btn {
+    padding: var(--s-2) var(--s-4);
+    border: none;
+    background: transparent;
+    border-radius: var(--r-full);
+    font-weight: 600;
+    font-size: .82rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    flex: 1;
+    justify-content: center;
+    transition: all var(--dur-fast) var(--ease);
+}
+.tab-btn i { font-size: .9rem; }
+.tab-btn.active {
+    background: linear-gradient(135deg, var(--brand-500), var(--brand-600));
+    color: #fff;
+    box-shadow: var(--sh-brand);
+}
+.tab-btn:not(.active):hover { background: var(--surface-3); color: var(--text); }
+
+.tab-pane {
+    display: none;
+    background: var(--surface);
+    border-radius: var(--r-xl);
+    box-shadow: var(--sh-sm);
+    border: 1px solid var(--border);
+    padding: var(--s-5);
+    margin-bottom: var(--s-6);
+    animation: fadeIn var(--dur) var(--ease);
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.tab-pane.active { display: block; }
+
+/* ============================================================
+   10. DETAIL GRIDS
+   ============================================================ */
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--s-4);
+}
+@media (max-width: 768px) { .detail-grid { grid-template-columns: 1fr; } }
+
+.detail-section {
+    background: var(--surface-2);
+    padding: var(--s-4);
+    border-radius: var(--r-lg);
+    border-left: 4px solid var(--brand-500);
+    transition: all var(--dur) var(--ease);
+}
+.detail-section:hover { transform: translateY(-2px); box-shadow: var(--sh-md); }
+
+.section-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--brand-700);
+    margin-bottom: var(--s-3);
+    padding-bottom: var(--s-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+}
+.section-title i {
+    background: var(--brand-100);
+    color: var(--brand-600);
+    padding: var(--s-2);
+    border-radius: var(--r-sm);
+    font-size: .8rem;
+}
+html[data-theme="dark"] .section-title i { background: rgba(99,102,241,.15); color: var(--brand-300); }
+
+.detail-item {
+    margin-bottom: var(--s-3);
+    padding: var(--s-3);
+    background: var(--surface);
+    border-radius: var(--r-sm);
+}
+.detail-item:last-child { margin-bottom: 0; }
+.detail-label {
+    font-size: .78rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    display: block;
+    margin-bottom: var(--s-1);
+    text-transform: uppercase;
+    letter-spacing: .03em;
+}
+.detail-value {
+    font-size: .92rem;
+    color: var(--text);
+    word-break: break-word;
+    font-weight: 500;
+}
+
+/* ============================================================
+   11. MEDICAL
+   ============================================================ */
+.medical-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-4);
+}
+@media (max-width: 768px) { .medical-grid { grid-template-columns: 1fr; } }
+
+.eye-section {
+    background: var(--surface-2);
+    padding: var(--s-4);
+    border-radius: var(--r-lg);
+    border-left: 4px solid var(--brand-400);
+}
+.eye-title {
+    text-align: center;
+    font-weight: 700;
+    margin-bottom: var(--s-3);
+    color: var(--brand-600);
+    padding-bottom: var(--s-2);
+    position: relative;
+}
+.eye-title::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 40px; height: 2px;
+    background: var(--brand-400);
+    border-radius: 2px;
+}
+
+/* ============================================================
+   12. PAYMENT
+   ============================================================ */
+.payment-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: var(--s-4);
+    margin-top: var(--s-4);
+}
+.payment-card {
+    background: var(--surface-2);
+    padding: var(--s-4);
+    border-radius: var(--r-lg);
+    border-left: 4px solid var(--brand-500);
+    transition: all var(--dur) var(--ease);
+}
+.payment-card:hover { transform: translateY(-3px); box-shadow: var(--sh-md); }
+.payment-label {
+    font-size: .78rem;
+    color: var(--text-muted);
+    margin-bottom: var(--s-2);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+}
+.payment-amount { font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* ============================================================
+   13. HISTORY TABLE
+   ============================================================ */
+.history-table-container {
+    margin-top: var(--s-3);
+    overflow-x: auto;
+    border-radius: var(--r-md);
+    border: 1px solid var(--border);
+}
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .85rem;
+}
+.history-table th {
+    background: var(--brand-100);
+    color: var(--brand-800);
+    font-weight: 700;
+    padding: var(--s-3) var(--s-4);
+    text-align: left;
+    border-bottom: 2px solid var(--brand-300);
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+}
+html[data-theme="dark"] .history-table th { background: rgba(99,102,241,.15); color: var(--brand-300); }
+.history-table td {
+    padding: var(--s-3) var(--s-4);
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+}
+.history-table tr:hover { background: var(--surface-2); }
+.empty-history {
+    text-align: center;
+    padding: var(--s-12) var(--s-4) !important;
+    color: var(--text-subtle);
+}
+.empty-history i { font-size: 2.5rem; margin-bottom: var(--s-3); opacity: .3; }
+.history-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: var(--r-full);
+    font-size: .75rem;
+    font-weight: 700;
+}
+.history-badge.new-status { background: var(--brand-100); color: var(--brand-700); }
+.history-badge.old-status { background: var(--surface-3); color: var(--text-muted); }
+html[data-theme="dark"] .history-badge.new-status { background: rgba(99,102,241,.2); color: var(--brand-300); }
+.history-date {
+    color: var(--text-muted);
+    font-size: .78rem;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.history-user { display: flex; align-items: center; gap: var(--s-2); }
+
+/* ============================================================
+   14. FLOATING ACTIONS
+   ============================================================ */
+.floating-actions {
+    position: fixed;
+    bottom: var(--s-6);
+    right: var(--s-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    z-index: 100;
+}
+@media (max-width: 768px) { .floating-actions { bottom: var(--s-4); right: var(--s-4); } }
+
+.floating-btn {
+    width: 50px; height: 50px;
+    border-radius: var(--r-full);
+    border: none;
+    display: grid; place-items: center;
+    color: #fff;
+    font-size: 1.1rem;
+    cursor: pointer;
+    box-shadow: var(--sh-md);
+    transition: all var(--dur) var(--ease-spring);
+}
+.floating-btn:hover { transform: translateY(-3px) scale(1.08); }
+.floating-btn.print { background: linear-gradient(135deg, var(--brand-500), var(--brand-700)); }
+.floating-btn.back { background: linear-gradient(135deg, var(--pink), #db2777); }
+.floating-btn.call { background: linear-gradient(135deg, var(--success), #059669); }
+.floating-btn.complement { background: linear-gradient(135deg, var(--warning), #d97706); }
+
+/* ============================================================
+   15. MODALES
+   ============================================================ */
+.modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(15,23,42,.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: var(--s-4);
+    z-index: 2000;
+    animation: fadeIn var(--dur) var(--ease);
+}
+.modal-overlay.active { display: flex; }
+.modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-2xl);
+    width: 100%;
+    max-width: 520px;
+    max-height: 92vh;
+    overflow: hidden;
+    box-shadow: var(--sh-xl);
+    animation: popIn var(--dur-slow) var(--ease-spring);
+    display: flex;
+    flex-direction: column;
+}
+@keyframes popIn {
+    from { opacity: 0; transform: translateY(-16px) scale(.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--s-4) var(--s-5);
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, var(--brand-600), var(--violet));
+    color: #fff;
+}
+.modal-title { font-size: 1.05rem; font-weight: 700; }
+.modal-close {
+    width: 36px; height: 36px;
+    display: grid; place-items: center;
+    border-radius: var(--r-md);
+    background: rgba(255,255,255,.15);
+    color: inherit;
+    transition: all var(--dur-fast) var(--ease);
+    font-size: 1.2rem;
+}
+.modal-close:hover { background: rgba(255,255,255,.25); transform: rotate(90deg); }
+.modal-body { padding: var(--s-5); max-height: 65vh; overflow-y: auto; }
+.modal-footer {
+    padding: var(--s-4) var(--s-5);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--s-2);
+}
+@media (max-width: 768px) {
+    .modal-footer { flex-direction: column; }
+    .modal-footer .btn { width: 100%; justify-content: center; }
+}
+
+/* ============================================================
+   16. FORMULAIRES
+   ============================================================ */
+.form-group { margin-bottom: var(--s-4); }
+.form-label {
+    display: block;
+    margin-bottom: var(--s-2);
+    font-weight: 600;
+    font-size: .82rem;
+    color: var(--text);
+}
+.form-control {
+    width: 100%;
+    padding: var(--s-3);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    font-family: inherit;
+    font-size: .9rem;
+    background: var(--surface);
+    transition: all var(--dur-fast) var(--ease);
+}
+.form-control:focus {
+    outline: none;
+    border-color: var(--brand-400);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-500) 15%, transparent);
+}
+.form-control:invalid { border-color: var(--danger); }
+.form-control[readonly] { background: var(--surface-3); cursor: not-allowed; }
+
+/* ============================================================
+   17. BOUTONS
+   ============================================================ */
+.btn {
+    position: relative;
+    padding: var(--s-2) var(--s-4);
+    border: none;
+    border-radius: var(--r-md);
+    font-weight: 600;
+    font-size: .85rem;
+    cursor: pointer;
+    transition: all var(--dur-fast) var(--ease);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    white-space: nowrap;
+}
+.btn:disabled { opacity: .6; cursor: not-allowed; }
+.btn-primary {
+    background: linear-gradient(135deg, var(--brand-500), var(--brand-600));
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(79,70,229,.25);
+}
+.btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(79,70,229,.35); }
+.btn-secondary {
+    background: var(--surface-3);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+.btn-secondary:hover:not(:disabled) { background: var(--surface-2); transform: translateY(-2px); }
+.btn-success {
+    background: linear-gradient(135deg, var(--success), #059669);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(16,185,129,.25);
+}
+.btn-success:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(16,185,129,.35); }
+.btn-danger {
+    background: linear-gradient(135deg, var(--danger), #b91c1c);
+    color: #fff;
+}
+.btn-outline {
+    background: transparent;
+    border: 2px solid var(--brand-500);
+    color: var(--brand-600);
+}
+.btn-outline:hover:not(:disabled) { background: var(--brand-50); transform: translateY(-2px); }
+
+/* ============================================================
+   18. ALERT MESSAGES (toasts)
+   ============================================================ */
+.alert-message {
+    position: fixed;
+    top: var(--s-4); right: var(--s-4);
+    padding: var(--s-3) var(--s-4);
+    border-radius: var(--r-md);
+    color: #fff;
+    font-weight: 600;
+    font-size: .85rem;
+    box-shadow: var(--sh-lg);
+    z-index: 10000;
+    animation: slideInRight var(--dur) var(--ease-spring);
+    max-width: 380px;
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+}
+@keyframes slideInRight {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+.alert-message.success { background: linear-gradient(135deg, var(--success), #059669); }
+.alert-message.error { background: linear-gradient(135deg, var(--danger), #b91c1c); }
+.alert-message.warning { background: linear-gradient(135deg, var(--warning), #d97706); }
+.alert-message.info { background: linear-gradient(135deg, var(--brand-500), var(--brand-700)); }
+
+/* ============================================================
+   19. LOADER
+   ============================================================ */
+.modern-loader {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    padding: var(--s-4);
+    background: var(--surface-2);
+    border-radius: var(--r-md);
+    border: 1px solid var(--border);
+    animation: fadeInUp .6s var(--ease);
+}
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.pulse-avatar {
+    position: relative;
+    width: 60px; height: 60px;
+    border-radius: var(--r-full);
+    background: linear-gradient(135deg, var(--brand-500), var(--violet));
+    display: grid; place-items: center;
+    color: #fff;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+.pulse-ring {
+    position: absolute;
+    inset: -5px;
+    border: 2px solid var(--brand-500);
+    border-radius: var(--r-full);
+    animation: pulseRing 2s ease-out infinite;
+}
+@keyframes pulseRing {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.1); opacity: .5; }
+    100% { transform: scale(1.2); opacity: 0; }
+}
+.loading-content { flex: 1; }
+.loading-text { font-weight: 700; font-size: .95rem; }
+.loading-subtext { font-size: .8rem; color: var(--text-muted); margin: var(--s-1) 0; }
+.wave-loader { display: flex; align-items: flex-end; gap: 3px; height: 20px; }
+.wave-bar {
+    width: 4px;
+    background: linear-gradient(135deg, var(--brand-500), var(--violet));
+    border-radius: 2px;
+    animation: wave 1.2s ease-in-out infinite;
+}
+.wave-bar:nth-child(1) { animation-delay: 0s; height: 5px; }
+.wave-bar:nth-child(2) { animation-delay: .1s; height: 10px; }
+.wave-bar:nth-child(3) { animation-delay: .2s; height: 15px; }
+.wave-bar:nth-child(4) { animation-delay: .3s; height: 10px; }
+.wave-bar:nth-child(5) { animation-delay: .4s; height: 5px; }
+@keyframes wave {
+    0%, 60%, 100% { transform: scaleY(.4); }
+    30% { transform: scaleY(1); }
+}
+
+/* ============================================================
+   20. ERROR STATE
+   ============================================================ */
+.error-state {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    padding: var(--s-5);
+    background: var(--danger-bg);
+    border-radius: var(--r-md);
+    border: 1px solid rgba(239,68,68,.2);
+}
+.error-icon {
+    width: 60px; height: 60px;
+    border-radius: var(--r-full);
+    background: linear-gradient(135deg, var(--danger), #b91c1c);
+    display: grid; place-items: center;
+    color: #fff;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+.error-title { font-size: 1.05rem; font-weight: 700; color: var(--danger); margin-bottom: var(--s-1); }
+.error-message { font-size: .85rem; color: var(--text-muted); margin-bottom: var(--s-3); }
+.retry-btn {
+    background: linear-gradient(135deg, var(--danger), #b91c1c);
+    color: #fff;
+    border: none;
+    padding: var(--s-2) var(--s-4);
+    border-radius: var(--r-sm);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-weight: 600;
+}
+
+/* ============================================================
+   21. STATUS CONFIRMATION MODAL
+   ============================================================ */
+.status-change-preview {
+    background: var(--surface-2);
+    border-radius: var(--r-lg);
+    padding: var(--s-4);
+    margin: var(--s-3) 0;
+    border: 1px solid var(--border);
+}
+.status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--s-3) 0;
+    border-bottom: 1px dashed var(--border);
+}
+.status-row:last-child { border-bottom: none; }
+.status-label { font-size: .85rem; color: var(--text-muted); font-weight: 600; }
+.status-value { display: flex; align-items: center; gap: var(--s-2); }
+.status-tag {
+    padding: var(--s-2) var(--s-3);
+    border-radius: var(--r-full);
+    font-weight: 700;
+    font-size: .82rem;
+}
+.status-tag.old { background: var(--surface-3); color: var(--text-muted); }
+.status-tag.new {
+    background: var(--brand-100);
+    color: var(--brand-700);
+    border: 2px solid var(--brand-400);
+}
+.status-arrow { margin: 0 var(--s-3); color: var(--text-subtle); font-size: 1.1rem; }
+.modal-warning {
+    background: var(--warning-bg);
+    border-left: 4px solid var(--warning);
+    padding: var(--s-3);
+    border-radius: var(--r-sm);
+    margin: var(--s-3) 0;
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+}
+.modal-warning i { color: var(--warning); font-size: 1.1rem; }
+.modal-warning p { color: #92400e; font-size: .85rem; margin: 0; }
+.modal-info {
+    background: var(--brand-50);
+    border-left: 4px solid var(--brand-500);
+    padding: var(--s-3);
+    border-radius: var(--r-sm);
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    margin-top: var(--s-3);
+}
+.modal-info i { color: var(--brand-600); font-size: 1.1rem; }
+.modal-info p { color: var(--brand-800); font-size: .85rem; margin: 0; }
+html[data-theme="dark"] .modal-info { background: rgba(99,102,241,.15); }
+html[data-theme="dark"] .modal-info p { color: var(--brand-300); }
+
+/* ============================================================
+   22. MOBILE NAV
+   ============================================================ */
+.mobile-nav {
+    display: none;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: color-mix(in srgb, var(--surface) 95%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: var(--s-2) var(--s-3) calc(var(--s-2) + env(safe-area-inset-bottom, 0px));
+    z-index: 90;
+    justify-content: space-around;
+    align-items: center;
+}
+.mobile-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: var(--s-2);
+    border-radius: var(--r-md);
+    color: var(--text-muted);
+    font-size: .65rem;
+    font-weight: 600;
+    flex: 1;
+    max-width: 80px;
+    transition: all var(--dur-fast) var(--ease);
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+.mobile-nav-item i { font-size: 1.1rem; }
+.mobile-nav-item.active { color: var(--brand-600); background: var(--brand-50); }
+html[data-theme="dark"] .mobile-nav-item.active { background: rgba(99,102,241,.15); color: var(--brand-300); }
+
+/* ============================================================
+   23. UTILITAIRES
+   ============================================================ */
+.mt-3 { margin-top: var(--s-5); }
+.mb-2 { margin-bottom: var(--s-4); }
+.text-center { text-align: center; }
+.text-right { text-align: right; }
+.d-flex { display: flex; }
+.align-center { align-items: center; }
+.gap-2 { gap: var(--s-3); }
+.flex-wrap { flex-wrap: wrap; }
+.justify-content-center { justify-content: center; }
+
+/* ============================================================
+   24. RESPONSIVE
+   ============================================================ */
+@media (max-width: 1024px) {
+    .app { grid-template-columns: var(--sidebar-w-collapsed) 1fr; }
+    .app .brand-text, .app .nav-label, .app .nav-section-label,
+    .app .user-meta, .app .nav-badge { opacity: 0; pointer-events: none; }
+    .app .nav-sub { display: none; }
+    .search-trigger { min-width: 200px; }
+    .search-trigger span { display: none; }
+}
+@media (max-width: 768px) {
+    .app { grid-template-columns: 1fr; grid-template-areas: "header" "main"; }
+    .sidebar {
+        position: fixed;
+        top: 0; left: 0;
+        width: var(--sidebar-w);
+        height: 100vh;
+        transform: translateX(-100%);
+        transition: transform var(--dur) var(--ease);
+        z-index: 100;
+        box-shadow: var(--sh-xl);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar .brand-text, .sidebar .nav-label, .sidebar .nav-section-label,
+    .sidebar .user-meta, .sidebar .nav-badge { opacity: 1; pointer-events: auto; }
+    .sidebar .nav-sub { display: block; }
+    .sidebar-backdrop {
+        position: fixed; inset: 0;
+        background: rgba(15,23,42,.5);
+        backdrop-filter: blur(4px);
+        z-index: 99;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity var(--dur) var(--ease);
+    }
+    .sidebar-backdrop.open { opacity: 1; pointer-events: auto; }
+    .search-trigger { min-width: auto; padding: var(--s-2) var(--s-3); }
+    .search-trigger span, .search-trigger kbd { display: none; }
+    .main { padding: var(--s-4); padding-bottom: 90px; }
+    .mobile-nav { display: flex; }
+    .floating-actions { bottom: 5.5rem; }
+    .floating-btn { width: 44px; height: 44px; font-size: 1rem; }
+    .client-name-lg { font-size: 1.15rem; }
+    .page-title { font-size: 1.25rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+/* Étiquette Garantie sur l'avatar */
+.client-avatar-lg {
+    position: relative;   /* nécessaire pour positionner l'étiquette */
+}
+
+.guarantee-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: linear-gradient(135deg, var(--success), #059669);
+    color: #fff;
+    font-size: .65rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    padding: 4px 10px;
+    border-radius: var(--r-full);
+    border: 2px solid var(--surface);
+    box-shadow: var(--sh-md);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    animation: guaranteePulse 2.5s ease-in-out infinite;
+    z-index: 2;
+}
+
+.guarantee-badge i {
+    font-size: .7rem;
+}
+
+@keyframes guaranteePulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,.5); }
+    50%      { box-shadow: 0 0 0 6px rgba(16,185,129,0); }
+}
+
+/* Version sombre : bordure assortie au fond */
+html[data-theme="dark"] .guarantee-badge {
+    border-color: var(--surface);
+}
+    </style>
+</head>
+<body>
+
+<!-- ===== APP ===== -->
+<div class="app" id="app">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar" id="sidebar" aria-label="Navigation principale">
+        <div class="sidebar-brand">
+            <div class="brand-logo">
+                <img src="logoAppli.png" alt="VisioPro" onerror="this.style.display='none';this.parentElement.textContent='V';">
+            </div>
+            <div class="brand-text">VisioPro</div>
+        </div>
+
+        <nav class="sidebar-nav" role="navigation">
+            <div class="nav-section-label">Général</div>
+
+            <div class="nav-item" data-nav="dashboard" onclick="toggleNavSub(this)">
+                <span class="nav-icon"><i class="fas fa-chart-pie"></i></span>
+                <span class="nav-label">Tableau de bord</span>
+                <i class="fas fa-chevron-down" style="font-size:.6rem;opacity:.6;"></i>
+            </div>
+            <div class="nav-sub">
+                <div class="nav-sub-inner">
+                    <a href="#" onclick="window.location.href='Accueil.html';return false;"><i class="fas fa-home"></i>Accueil</a>
+                </div>
+            </div>
+
+            <div class="nav-section-label">Activité</div>
+
+            <div class="nav-item" data-nav="deals" onclick="toggleNavSub(this)">
+                <span class="nav-icon"><i class="fas fa-handshake"></i></span>
+                <span class="nav-label">Deals</span>
+                <i class="fas fa-chevron-down" style="font-size:.6rem;opacity:.6;"></i>
+            </div>
+            <div class="nav-sub">
+                <div class="nav-sub-inner">
+                    <a href="#" onclick="window.location.href='Data.html';return false;"><i class="fas fa-users"></i>Clients</a>
+                    <a href="#" onclick="window.location.href='prospect.html';return false;"><i class="fas fa-user-plus"></i>Prospects</a>
+                </div>
+            </div>
+
+            <div class="nav-item" data-nav="stock" onclick="window.location.href='Stock.html'">
+                <span class="nav-icon"><i class="fas fa-boxes-stacked"></i></span>
+                <span class="nav-label">Stock</span>
+            </div>
+
+            <div class="nav-item" data-nav="assurances" onclick="window.location.href='Facturation.html'">
+                <span class="nav-icon"><i class="fas fa-shield-halved"></i></span>
+                <span class="nav-label">Assurances</span>
+            </div>
+
+            <div class="nav-item" data-nav="caisse" onclick="window.location.href='Caisse.html'">
+                <span class="nav-icon"><i class="fas fa-cash-register"></i></span>
+                <span class="nav-label">Caisse</span>
+            </div>
+
+            <div class="nav-section-label">Système</div>
+
+            <div class="nav-item" data-nav="admin" onclick="window.location.href='Admin.html'">
+                <span class="nav-icon"><i class="fas fa-user-cog"></i></span>
+                <span class="nav-label">Admin</span>
+                <span class="nav-badge">Admin</span>
+            </div>
+        </nav>
+<div class="sidebar-footer">
+    <div class="user-chip" title="Mon profil" id="userChip" role="button" tabindex="0" aria-label="Ouvrir les paramètres du profil">
+        <div class="user-avatar">
+            <img src="" alt="" id="profile-img">
+            <span class="user-status"></span>
+        </div>
+        <div class="user-meta">
+            <div class="user-name" id="username-display-sidebar">—</div>
+            <div class="user-role"><i class="fas fa-circle"></i> actif</div>
+        </div>
+    </div>
+    <button class="btn-icon" id="logout-btn" title="Déconnexion" aria-label="Déconnexion">
+        <i class="fas fa-right-from-bracket"></i>
+    </button>
+</div>
+
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- ===== HEADER ===== -->
+    <header class="header">
+        <button class="btn-menu" id="btnMenu" aria-label="Menu">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <nav class="breadcrumb" aria-label="Fil d'ariane">
+            <span>VisioPro</span>
+            <i class="fas fa-chevron-right"></i>
+            <span>Deals</span>
+            <i class="fas fa-chevron-right"></i>
+            <span class="current" id="breadcrumb-current">Détails Client</span>
+        </nav>
+
+        <div class="header-spacer"></div>
+
+        <!-- ✅ Bouton recherche désactivé tant que la fonction n'est pas implémentée -->
+        <button class="search-trigger" aria-label="Recherche globale" disabled title="Recherche bientôt disponible">
+            <i class="fas fa-magnifying-glass"></i>
+            <span>Rechercher…</span>
+            <kbd>Ctrl K</kbd>
+        </button>
+
+        <div class="header-actions">
+            <button class="btn-header" id="themeToggle" title="Thème" aria-label="Changer le thème">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- ===== MAIN ===== -->
+    <main class="main" role="main" id="main-content">
+
+        <!-- CLIENT HERO -->
+        <div class="client-hero">
+            <div class="client-card client-identity">
+                <div class="client-avatar-lg" id="client-avatar-container">
+    <i class="fas fa-user"></i>
+    <span class="guarantee-badge hidden" id="guarantee-badge" title="Client sous garantie SAV">
+        <i class="fas fa-shield-halved"></i> Garantie
+    </span>
+</div>
+                <h2 class="client-name-lg" id="client-name">Chargement...</h2>
+                <div class="client-id">ID: <span id="client-id">-</span></div>
+                <div class="client-status-badge" id="client-status">-</div>
+            </div>
+            <div class="client-card">
+                <div class="client-overview">
+                    <div class="overview-item">
+                        <div class="overview-icon"><i class="fas fa-receipt"></i></div>
+                        <div class="overview-value" id="net-amount">-</div>
+                        <div class="overview-label">Net à Payer</div>
+                    </div>
+                    <div class="overview-item">
+                        <div class="overview-icon"><i class="fas fa-wallet"></i></div>
+                        <div class="overview-value" id="total-deposit">-</div>
+                        <div class="overview-label">Total Paiement</div>
+                    </div>
+                    <div class="overview-item">
+                        <div class="overview-icon"><i class="fas fa-hourglass-half"></i></div>
+                        <div class="overview-value" id="remaining-amount">-</div>
+                        <div class="overview-label">Reste à Payer</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STATUS CONTROL -->
+        <div class="status-control">
+            <div class="status-control-label">
+                <i class="fas fa-flag"></i>
+                <span>Étape du deal</span>
+            </div>
+            <div style="display: flex; gap: var(--s-3); align-items: center; flex-wrap: wrap;">
+                <div class="status-select-wrapper">
+                    <select class="status-select" id="status-select">
+                        <option value="Nouvelle vente">Nouvelle vente</option>
+                        <option value="Lunette Disponible">Lunette Disponible</option>
+                        <option value="Livré">Livré</option>
+                        <option value="Perdu">Perdu</option>
+                        <option value="Cancel">Cancel</option>
+                    </select>
+                </div>
+                <div class="current-status" id="current-status-badge">
+                    <span class="status-indicator"></span>
+                    <span id="current-status-text">Actuel</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABS -->
+        <div class="tabs-container" role="tablist">
+            <button class="tab-btn active" data-tab="info" role="tab" aria-selected="true"><i class="fas fa-info-circle"></i> Informations</button>
+            <button class="tab-btn" data-tab="medical" role="tab" aria-selected="false"><i class="fas fa-stethoscope"></i> Médical</button>
+            <button class="tab-btn" data-tab="order" role="tab" aria-selected="false"><i class="fas fa-shopping-cart"></i> Commande</button>
+            <button class="tab-btn" data-tab="insurance" role="tab" aria-selected="false"><i class="fas fa-shield-alt"></i> Tier payant & Historique</button>
+            <button class="tab-btn" data-tab="payment" role="tab" aria-selected="false"><i class="fas fa-credit-card"></i> Paiement</button>
+        </div>
+
+        <!-- INFO TAB -->
+        <div id="info-tab" class="tab-pane active" role="tabpanel">
+            <div class="detail-grid">
+                <div class="detail-section">
+                    <h3 class="section-title"><i class="fas fa-user"></i> Contact</h3>
+                    <div class="detail-item"><span class="detail-label">Nom Complet</span><p class="detail-value" id="client-fullname"></p></div>
+                    <div class="detail-item"><span class="detail-label">Numéro de Contact</span><p class="detail-value" id="client-phone"></p></div>
+                    <div class="detail-item"><span class="detail-label">Date de Naissance</span><p class="detail-value" id="client-birthdate"></p></div>
+                </div>
+                <div class="detail-section">
+                    <h3 class="section-title"><i class="fas fa-building"></i> Autre</h3>
+                    <div class="detail-item"><span class="detail-label">Entreprise</span><p class="detail-value" id="client-company"></p></div>
+                    <div class="detail-item"><span class="detail-label">Civilité</span><p class="detail-value" id="client-civility"></p></div>
+                    <div class="detail-item"><span class="detail-label">SAV</span><p class="detail-value" id="client-sav"></p></div>
+                    <div class="detail-item"><span class="detail-label">SAV validité :</span><p class="detail-value" id="client-SAV-Validité"></p></div>
+                </div>
+                <div class="detail-section">
+                    <h3 class="section-title"><i class="fas fa-truck"></i> Delivery</h3>
+                    <div class="detail-item"><span class="detail-label">Date Livraison Prévue</span><p class="detail-value" id="client-delivery-date"></p></div>
+                    <div class="detail-item"><span class="detail-label">Contact Livraison</span><p class="detail-value" id="client-delivery-contact"></p></div>
+                    <div class="detail-item"><span class="detail-label">Téléphone du contact</span><p class="detail-value" id="client-delivery-phone"></p></div>
+                    <div class="detail-item"><span class="detail-label">Adresse Livraison</span><p class="detail-value" id="client-delivery-address"></p></div>
+                    <div class="detail-item"><span class="detail-label">Infos Complémentaires</span><p class="detail-value" id="client-delivery-info"></p></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MEDICAL TAB -->
+        <div id="medical-tab" class="tab-pane">
+            <div class="medical-grid">
+                <div class="eye-section">
+                    <h4 class="eye-title">Œil Droit (OD)</h4>
+                    <div class="detail-item"><span class="detail-label">Sphere</span><p class="detail-value" id="od-sphere"></p></div>
+                    <div class="detail-item"><span class="detail-label">Cylindre</span><p class="detail-value" id="od-cylinder"></p></div>
+                    <div class="detail-item"><span class="detail-label">Axe</span><p class="detail-value" id="od-axis"></p></div>
+                    <div class="detail-item"><span class="detail-label">ADD</span><p class="detail-value" id="od-add"></p></div>
+                    <div class="detail-item"><span class="detail-label">DP</span><p class="detail-value" id="od-dp"></p></div>
+                    <div class="detail-item"><span class="detail-label">Hauteur</span><p class="detail-value" id="od-height"></p></div>
+                </div>
+                <div class="eye-section">
+                    <h4 class="eye-title">Œil Gauche (OG)</h4>
+                    <div class="detail-item"><span class="detail-label">Sphere</span><p class="detail-value" id="og-sphere"></p></div>
+                    <div class="detail-item"><span class="detail-label">Cylindre</span><p class="detail-value" id="og-cylinder"></p></div>
+                    <div class="detail-item"><span class="detail-label">Axe</span><p class="detail-value" id="og-axis"></p></div>
+                    <div class="detail-item"><span class="detail-label">ADD</span><p class="detail-value" id="og-add"></p></div>
+                    <div class="detail-item"><span class="detail-label">DP</span><p class="detail-value" id="og-dp"></p></div>
+                    <div class="detail-item"><span class="detail-label">Hauteur</span><p class="detail-value" id="og-height"></p></div>
+                </div>
+            </div>
+            <div class="detail-section mt-3">
+                <h3 class="section-title"><i class="fas fa-hospital"></i> Informations Médicales</h3>
+                <div class="detail-grid">
+                    <div class="detail-item"><span class="detail-label">Clinique</span><p class="detail-value" id="clinic"></p></div>
+                    <div class="detail-item"><span class="detail-label">Ophtalmologue</span><p class="detail-value" id="ophthalmologist"></p></div>
+                    <div class="detail-item"><span class="detail-label">Date de Soin</span><p class="detail-value" id="care-date"></p></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ORDER TAB -->
+        <div id="order-tab" class="tab-pane">
+            <div class="detail-grid">
+                <div class="detail-section">
+                    <h3 class="section-title"><i class="fas fa-glasses"></i> Verres</h3>
+                    <div class="detail-item"><span class="detail-label">Type de Verre</span><p class="detail-value" id="lens-type"></p></div>
+                    <div class="detail-item"><span class="detail-label">Gamme des Verres</span><p class="detail-value" id="lens-range"></p></div>
+                    <div class="detail-item"><span class="detail-label">Montant Verres</span><p class="detail-value" id="lens-amount"></p></div>
+                </div>
+                <div class="detail-section">
+                    <h3 class="section-title"><i class="fas fa-eye"></i> Monture</h3>
+                    <div class="detail-item"><span class="detail-label">Choix de Monture</span><p class="detail-value" id="frame-choice"></p></div>
+                    <div class="detail-item"><span class="detail-label">Montant Monture</span><p class="detail-value" id="frame-amount"></p></div>
+                </div>
+                <div class="detail-section">
+                    <h3 class="section-title"><i class="fas fa-store"></i> Vente</h3>
+                    <div class="detail-item"><span class="detail-label">Agence</span><p class="detail-value" id="agency"></p></div>
+                    <div class="detail-item"><span class="detail-label">Commercial</span><p class="detail-value" id="salesperson"></p></div>
+                    <div class="detail-item"><span class="detail-label">Créé par</span><p class="detail-value" id="userperson"></p></div>
+                </div>
+                <div class="detail-section">
+                    <h3 class="section-title"><i class="fas fa-truck"></i> Commande Fournisseur</h3>
+                    <div class="detail-item"><span class="detail-label">Fournisseur</span><p class="detail-value" id="supplier-name"></p></div>
+                    <div class="detail-item"><span class="detail-label">Date de commande</span><p class="detail-value" id="order-date"></p></div>
+                    <div class="detail-item"><span class="detail-label">Date de réception prévue</span><p class="detail-value" id="delivery-date"></p></div>
+                </div>
+            </div>
+            <div class="detail-item mt-3">
+                <span class="detail-label">Statut</span>
+                <p class="detail-value" id="payment-status"></p>
+            </div>
+        </div>
+
+        <!-- INSURANCE TAB -->
+        <div id="insurance-tab" class="tab-pane">
+            <div class="detail-grid" style="grid-template-columns: 1fr 1fr;">
+                <div class="tier-payant-container">
+                    <div class="detail-section">
+                        <h3 class="section-title"><i class="fas fa-shield-alt"></i> Assurance</h3>
+                        <div class="detail-item"><span class="detail-label">Assurance</span><p class="detail-value" id="insurance"></p></div>
+                        <div class="detail-item"><span class="detail-label">Compagnie</span><p class="detail-value" id="insurance-company"></p></div>
+                        <div class="detail-item"><span class="detail-label">Numéro Police</span><p class="detail-value" id="policy-number"></p></div>
+                    </div>
+                    <div class="detail-section" style="margin-top: var(--s-4);">
+                        <h3 class="section-title"><i class="fas fa-percentage"></i> Couverture</h3>
+                        <div class="detail-item"><span class="detail-label">Taux Couverture</span><p class="detail-value" id="coverage-rate"></p></div>
+                        <div class="detail-item"><span class="detail-label">Nom Assuré Principal</span><p class="detail-value" id="insured-name"></p></div>
+                        <div class="detail-item"><span class="detail-label">Part Assurance</span><p class="detail-value" id="insurance-part"></p></div>
+                    </div>
+                </div>
+                <div class="historique-container">
+                    <div class="detail-section" style="height: 100%;">
+                        <h3 class="section-title"><i class="fas fa-history"></i> Historique des statuts</h3>
+                        <div id="status-history-container">
+                            <div class="history-table-container">
+                                <table class="history-table" id="status-history-table">
+                                    <thead><tr><th scope="col">Ancien statut</th><th scope="col">Nouveau statut</th><th scope="col">Date de changement</th><th scope="col">Utilisateur</th></tr></thead>
+                                    <tbody id="status-history-body"><tr><td colspan="4" class="empty-history"><i class="fas fa-clock"></i><p>Chargement de l'historique...</p></td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAYMENT TAB -->
+        <div id="payment-tab" class="tab-pane">
+            <div class="payment-summary">
+                <div class="payment-card"><div class="payment-label">Net à Payer</div><div class="payment-amount" id="net-amount-payment"></div></div>
+                <div class="payment-card"><div class="payment-label">Acompte</div><div class="payment-amount" id="deposit-amount-payment"></div><div class="detail-value" id="deposit-date"></div></div>
+                <div class="payment-card"><div class="payment-label">Complément 1</div><div class="payment-amount" id="complement1-amount"></div><div class="detail-value" id="complement1-date"></div></div>
+                <div class="payment-card"><div class="payment-label">Complément 2</div><div class="payment-amount" id="complement2-amount"></div><div class="detail-value" id="complement2-date"></div></div>
+                <div class="payment-card"><div class="payment-label">Reste à Payer</div><div class="payment-amount" id="remaining-amount-payment"></div></div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- ===== FLOATING ACTIONS ===== -->
+<div class="floating-actions">
+    <button class="floating-btn print" title="Imprimer" onclick="printClientDetails()"><i class="fas fa-print"></i></button>
+    <button class="floating-btn back" title="Retour" onclick="App.navigation.retour()"><i class="fas fa-arrow-left"></i></button>
+    <button class="floating-btn call" title="Appeler" onclick="App.telephone.initier()"><i class="fas fa-phone"></i></button>
+    <button class="floating-btn complement" title="Ajouter complément" onclick="App.paiement.ouvrirModalComplement()"><i class="fas fa-plus"></i></button>
+</div>
+
+<!-- ===== MOBILE NAV ===== -->
+<nav class="mobile-nav" id="mobile-nav">
+    <button class="mobile-nav-item" onclick="window.location.href='Accueil.html'"><i class="fas fa-home"></i><span>Accueil</span></button>
+    <button class="mobile-nav-item" onclick="window.location.href='Data.html'"><i class="fas fa-users"></i><span>Clients</span></button>
+    <button class="mobile-nav-item active" aria-current="page"><i class="fas fa-user"></i><span>Détails</span></button>
+    <button class="mobile-nav-item" onclick="App.paiement.ouvrirModalComplement()"><i class="fas fa-plus"></i><span>Paiement</span></button>
+    <button class="mobile-nav-item" onclick="App.telephone.initier()"><i class="fas fa-phone"></i><span>Appeler</span></button>
+</nav>
+
+<!-- ===== MODAL CONTAINER ===== -->
+<div id="modal-container"></div>
+
+<!-- Call Confirmation Modal -->
+<div class="modal-overlay" id="callConfirmationModal">
+    <div class="modal" style="max-width: 420px;">
+        <div class="modal-header">
+            <h3 class="modal-title"><i class="fas fa-phone"></i> Confirmer l'appel</h3>
+            <button class="modal-close" onclick="CallManager.annuler()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p style="text-align:center;margin-bottom:var(--s-4);color:var(--text-muted);">Vous allez appeler le numéro :</p>
+            <p id="confirmPhoneNumber" style="font-size: 1.25rem; font-weight: 700; margin-bottom: var(--s-5); text-align:center;"></p>
+            <div class="d-flex justify-content-center gap-2" style="display: flex; gap: var(--s-3); justify-content: center;">
+                <button class="btn btn-success" onclick="CallManager.confirmer()"><i class="fas fa-phone"></i> Appeler</button>
+                <button class="btn btn-secondary" onclick="CallManager.annuler()"><i class="fas fa-times"></i> Annuler</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Log Call Modal -->
+<div class="modal-overlay" id="logCallModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 class="modal-title"><i class="fas fa-clipboard-list"></i> Consigner l'appel</h3>
+            <button class="modal-close" onclick="CallManager.fermerConsignation()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group"><label class="form-label">ID Client</label><input type="text" id="logClientId" class="form-control" readonly></div>
+            <div class="form-group"><label class="form-label">Utilisateur</label><input type="text" id="logUser" class="form-control" readonly></div>
+            <div class="form-group"><label class="form-label">Numéro appelé</label><input type="text" id="logPhoneNumber" class="form-control" readonly></div>
+            <div class="form-group">
+                <label class="form-label">Notes de l'appel <span style="color: var(--danger);">*</span></label>
+                <textarea id="logNote" class="form-control" rows="4" placeholder="Décrivez le contenu de l'appel..."></textarea>
+                <div style="font-size: .75rem; color: var(--text-muted); margin-top: var(--s-1);">Minimum 5 caractères requis</div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="CallManager.fermerConsignation()"><i class="fas fa-times"></i> Ne Pas Consigner</button>
+            <button class="btn btn-primary" id="saveLogBtn" onclick="CallManager.sauvegarderConsignation()"><i class="fas fa-save"></i> Consigner</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    "use strict";
+
+    // ================================
+    // CONFIGURATION
+    // ================================
+    const CONFIG = {
+        API_BASE: 'https://script.google.com/macros/s/AKfycbzFmMSBTBdw8_DcCC1R0Oice_ecTCrggK4Gp59elsQSwhwdRjuuweo18_z79nTZUv6pgA/exec',
+        CALL: { AUTO_LOG_DELAY: 2000, MAX_LOG_TIME: 10 * 60 * 1000, MIN_NOTE_LENGTH: 5 },
+        SESSION_KEYS: { USER: 'utilisateur', SELECTED_CLIENT: 'selectedClient' }
+    };
+
+    // ================================
+    // API UNIFIÉE
+    // ================================
+    const API = {
+        getToken() { return sessionStorage.getItem('apiToken'); },
+
+        async get(action, params = {}) {
+            const token = this.getToken();
+            const url = new URL(CONFIG.API_BASE);
+            url.searchParams.append('action', action);
+            if (token) url.searchParams.append('token', token);
+            Object.keys(params).forEach(key => url.searchParams.append(key, params[key]));
+
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 100000);
+            try {
+                const response = await fetch(url, { signal: controller.signal });
+                clearTimeout(timer);
+                if (!response.ok) throw new Error(`Erreur HTTP: ${response.status}`);
+                const ct = response.headers.get('content-type') || '';
+                if (!ct.includes('application/json')) {
+                    const txt = await response.clone().text();
+                    if (txt.trim().startsWith('<')) throw new Error('Réponse invalide du serveur (HTML)');
+                }
+                return response.json();
+            } catch (err) {
+                clearTimeout(timer);
+                if (err.name === 'AbortError') throw new Error('Délai dépassé (timeout)');
+                throw err;
+            }
+        },
+
+        async post(action, data = {}) {
+            const token = this.getToken();
+            const url = `${CONFIG.API_BASE}?action=${action}`;
+            const bodyData = { ...data };
+            if (token && !bodyData.token) bodyData.token = token;
+            try {
+                await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(bodyData)
+                });
+                return { success: true };
+            } catch (err) {
+                console.error('POST error:', err);
+                throw err;
+            }
+        }
+    };
+
+    // ================================
+    // UTILITAIRES
+    // ================================
+    const Utils = {
+        getCurrentUser: () => sessionStorage.getItem(CONFIG.SESSION_KEYS.USER) || localStorage.getItem(CONFIG.SESSION_KEYS.USER),
+        hasCaisseRights: () => sessionStorage.getItem('hasCaisseAccess') === 'true',
+        redirectToLogin: () => window.location.href = 'code.html',
+
+        escapeHtml: (str) => {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        },
+
+        formatPhoneNumber: (phoneString) => {
+            if (!phoneString) return '';
+            const phoneStr = String(phoneString);
+            if (phoneStr.length === 10 && phoneStr.startsWith('0')) {
+                return phoneStr.replace(/(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/, '$1 $2 $3 $4 $5');
+            }
+            return phoneStr;
+        },
+
+        cleanPhoneNumber: (phoneNumber) => {
+            if (!phoneNumber) return null;
+            let digitsOnly = String(phoneNumber).replace(/\D/g, '');
+            if (digitsOnly.length > 10) digitsOnly = digitsOnly.slice(-10);
+            return digitsOnly.length === 10 ? digitsOnly : null;
+        },
+
+        formatDate: (dateString) => {
+            if (!dateString) return null;
+            const date = new Date(dateString);
+            if (isNaN(date.getTime())) return null;
+            return date.toLocaleDateString('fr-FR');
+        },
+
+        showMessage: (message, type = 'success', duration = 3000) => {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `alert-message ${type}`;
+            const icon = type === 'success' ? 'fa-check-circle'
+                       : type === 'error' ? 'fa-exclamation-circle'
+                       : type === 'warning' ? 'fa-exclamation-triangle'
+                       : 'fa-info-circle';
+            msgDiv.innerHTML = `<i class="fas ${icon}"></i> <span>${Utils.escapeHtml(message)}</span>`;
+            document.body.appendChild(msgDiv);
+            setTimeout(() => {
+                msgDiv.style.animation = 'slideInRight 0.3s ease-out reverse';
+                setTimeout(() => msgDiv.remove(), 300);
+            }, duration);
+        },
+
+        showLoader: (element, message = 'Chargement des données') => {
+            if (!element) return;
+            element.innerHTML = `<div class="modern-loader"><div class="pulse-avatar"><div class="pulse-ring"></div><i class="fas fa-user"></i></div><div class="loading-content"><div class="loading-text">${Utils.escapeHtml(message)}</div><div class="loading-subtext">Patientez un instant...</div><div class="wave-loader"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div></div></div>`;
+        },
+
+        showError: (element, errorMessage) => {
+            if (!element) return;
+            element.innerHTML = `<div class="error-state"><div class="error-icon"><i class="fas fa-exclamation-triangle"></i></div><div class="error-content"><div class="error-title">Erreur de chargement</div><div class="error-message">${Utils.escapeHtml(errorMessage)}</div><button class="retry-btn" onclick="location.reload()"><i class="fas fa-redo"></i> Réessayer</button></div></div>`;
+        },
+
+        // ✅ Ferme TOUS les modals actifs (statique + dynamique)
+        closeModal: () => {
+            document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+            document.body.style.overflow = '';
+            setTimeout(() => {
+                const mc = document.getElementById('modal-container');
+                if (mc) mc.innerHTML = '';
+            }, 300);
+        },
+
+        updateStatusSelectState: (status) => {
+            const select = document.getElementById('status-select');
+            if (!select) return;
+            if (status === 'Cancel' || status === 'Perdu') {
+                select.disabled = true;
+                select.title = "Statut verrouillé - modification impossible";
+            } else {
+                select.disabled = false;
+                select.title = "";
+            }
+        },
+
+        showStatusConfirmation: (oldStatus, newStatus, onConfirm, onCancel) => {
+            const modalContainer = document.getElementById('modal-container');
+            modalContainer.innerHTML = `
+                <div class="modal-overlay active" id="statusConfirmOverlay">
+                    <div class="modal" style="max-width: 450px;">
+                        <div class="modal-header">
+                            <h3 class="modal-title"><i class="fas fa-sync-alt" style="margin-right: 8px;"></i> Confirmation du changement</h3>
+                            <button class="modal-close" onclick="Utils.closeModal()">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="status-change-preview">
+                                <div class="status-row">
+                                    <span class="status-label">Statut actuel</span>
+                                    <div class="status-value"><span class="status-tag old">${Utils.escapeHtml(oldStatus)}</span></div>
+                                </div>
+                                <div style="text-align: center; margin: 5px 0;"><i class="fas fa-arrow-down status-arrow"></i></div>
+                                <div class="status-row">
+                                    <span class="status-label">Nouveau statut</span>
+                                    <div class="status-value"><span class="status-tag new">${Utils.escapeHtml(newStatus)}</span></div>
+                                </div>
+                            </div>
+                            ${newStatus === 'Perdu' || newStatus === 'Cancel'
+                                ? '<div class="modal-warning"><i class="fas fa-exclamation-triangle"></i><p><strong>Attention :</strong> Le statut est définitif et bloquera toute modification future.</p></div>'
+                                : ''}
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-outline" id="cancelStatusBtn"><i class="fas fa-times"></i> Annuler</button>
+                            <button class="btn btn-primary" id="confirmStatusBtn"><i class="fas fa-check"></i> Confirmer</button>
+                        </div>
+                    </div>
+                </div>`;
+            document.getElementById('confirmStatusBtn').addEventListener('click', () => {
+                Utils.closeModal();
+                if (typeof onConfirm === 'function') onConfirm();
+            });
+            document.getElementById('cancelStatusBtn').addEventListener('click', () => {
+                Utils.closeModal();
+                if (typeof onCancel === 'function') onCancel();
+            });
+        }
+    };
+
+    // ================================
+    // HISTORIQUE
+    // ================================
+    const HistoryManager = {
+        async load(clientId) {
+            const tbody = document.getElementById('status-history-body');
+            if (!tbody) return;
+            try {
+                const result = await API.get('getstatushistory', { clientId: clientId });
+                if (!result.success) throw new Error(result.message || "Erreur lors du chargement de l'historique");
+                this.display(result.data || []);
+            } catch (error) {
+                console.error('Erreur historique:', error);
+                tbody.innerHTML = `<tr><td colspan="4" class="empty-history"><i class="fas fa-exclamation-triangle" style="color: var(--danger);"></i><p>Erreur: ${Utils.escapeHtml(error.message)}</p></td></tr>`;
+            }
+        },
+
+        display(historyData) {
+            const tbody = document.getElementById('status-history-body');
+            if (!tbody) return;
+
+            let historyArray = [];
+            if (Array.isArray(historyData)) {
+                historyArray = historyData;
+            } else if (historyData && Array.isArray(historyData.data)) {
+                historyArray = historyData.data;
+            }
+
+            if (!historyArray || historyArray.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="empty-history"><i class="fas fa-history"></i><p>Aucun historique disponible</p></td></tr>`;
+                return;
+            }
+
+            // ✅ Tri robuste : getTime() || 0 évite NaN
+            const sorted = [...historyArray].sort((a, b) => {
+                const da = new Date(a.changeDate).getTime() || 0;
+                const db = new Date(b.changeDate).getTime() || 0;
+                return db - da;
+            });
+            tbody.innerHTML = sorted.map(item => `
+                <tr>
+                    <td><span class="history-badge old-status">${Utils.escapeHtml(item.oldStatus || '-')}</span></td>
+                    <td><span class="history-badge new-status">${Utils.escapeHtml(item.newStatus || '-')}</span></td>
+                    <td class="history-date"><i class="far fa-calendar-alt" style="margin-right: 5px;"></i>${item.changeDate ? new Date(item.changeDate).toLocaleString('fr-FR') : '-'}</td>
+                    <td class="history-user"><i class="fas fa-user-circle"></i>${Utils.escapeHtml(item.user || 'Système')}</td>
+                </tr>`).join('');
+        }
+    };
+
+    // ================================
+    // CLIENT
+    // ================================
+    const ClientData = {
+        currentId: null,
+        currentStatus: null,   // ✅ statut courant stocké en mémoire
+
+        async load(id) {
+            if (!id) {
+                try {
+                    const stored = localStorage.getItem(CONFIG.SESSION_KEYS.SELECTED_CLIENT);
+                    if (stored) {
+                        const parsed = JSON.parse(stored);
+                        id = Array.isArray(parsed) ? parsed[0] : (parsed.id || parsed['ID client'] || parsed.clientId);
+                    }
+                } catch (e) {
+                    console.warn('Impossible de lire selectedClient:', e);
+                }
+            }
+
+            if (!id) {
+                Utils.showError(document.getElementById('client-name'), "Aucun ID client fourni. Retournez à la liste des clients.");
+                return;
+            }
+
+            this.currentId = id;
+            Utils.showLoader(document.getElementById('client-name'));
+
+            try {
+                const result = await API.get('getClientDetails', { clientId: id });
+                if (!result.success) throw new Error(result.message || "Erreur serveur");
+                this.display(result.data);
+                await HistoryManager.load(id);
+            } catch (error) {
+                console.error('Erreur chargement:', error);
+                Utils.showError(document.getElementById('client-name'), error.message);
+            }
+        },
+
+        display(data) {
+            const setText = (id, value, suffix = '') => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = value ? `${value}${suffix}` : (suffix ? `0 ${suffix}` : '-');
+            };
+
+            const deposit = parseFloat(data["Acompte (FCFA)"]) || 0;
+            const comp1 = parseFloat(data["Complement 1"]) || 0;
+            const comp2 = parseFloat(data["Complement 2"]) || 0;
+            const totalDeposit = deposit + comp1 + comp2;
+
+            setText('total-deposit', totalDeposit.toLocaleString('fr-FR'), ' FCFA');
+            setText('client-id', data["ID client"]);
+            setText('client-name', data["Nom Complet Client"] || '');
+            setText('client-fullname', data["Nom Complet Client"]);
+            setText('client-phone', Utils.formatPhoneNumber(data["Numéro Contact"]));
+            setText('client-birthdate', Utils.formatDate(data["Date Naissance"]));
+            setText('client-company', data.Entreprise);
+            setText('client-civility', data.Civilité);
+            setText('client-sav', data.SAV);
+            setText('client-SAV-Validité', Utils.formatDate(data["Date de validité"]));
+            
+            setText('client-delivery-date', Utils.formatDate(data["Date Livraison Prévue"]));
+            setText('client-delivery-contact', data["Contact Livraison"]);
+            setText('client-delivery-phone', Utils.formatPhoneNumber(data["Téléphone du contact"]));
+            setText('client-delivery-address', data["Adresse Livraison"]);
+            setText('client-delivery-info', data["Infos Complémentaires"]);
+            setText('od-sphere', data["OD Sphere"]);
+            setText('od-cylinder', data["OD Cylindre"]);
+            setText('od-axis', data["OD Axe"]);
+            setText('od-add', data["OD ADD"]);
+            setText('od-dp', data["OD DP"]);
+            setText('od-height', data["OD Hauteur"]);
+            setText('og-sphere', data["OG Sphere"]);
+            setText('og-cylinder', data["OG Cylindre"]);
+            setText('og-axis', data["OG Axe"]);
+            setText('og-add', data["OG ADD"]);
+            setText('og-dp', data["OG DP"]);
+            setText('og-height', data["OG Hauteur"]);
+            setText('clinic', data.Clinique);
+            setText('ophthalmologist', data.Ophtalmo);
+            setText('care-date', Utils.formatDate(data["Date de Soin"]));
+            setText('lens-type', data["Type de Verre"]);
+            setText('lens-range', data["Gamme des Verres"]);
+            setText('frame-choice', data["Choix de Monture"]);
+            setText('frame-amount', data["Montant Monture (FCFA)"], ' FCFA');
+            setText('lens-amount', data["Montant Verres (FCFA)"], ' FCFA');
+            setText('agency', data.Agence);
+            setText('salesperson', data.Commercial);
+            setText('userperson', data.Utilisateur);
+            setText('supplier-name', data["Commande : Fournissur"]);
+            setText('order-date', Utils.formatDate(data["Date de commande"]));
+            setText('delivery-date', Utils.formatDate(data["Date de reception prevu"]));
+            setText('insurance', data.Assurance);
+            setText('insurance-company', data["Compagnie Assurance"]);
+            setText('policy-number', data["Numéro Police"]);
+            setText('coverage-rate', data["Taux Couverture (%)"], '%');
+            setText('insured-name', data["Nom Assureé principal"]);
+            setText('insurance-part', data["Part Assurance (FCFA)"], ' FCFA');
+            setText('net-amount', data["Net à Payer (FCFA)"], ' FCFA');
+            setText('net-amount-payment', data["Net à Payer (FCFA)"], ' FCFA');
+            setText('deposit-amount-payment', data["Acompte (FCFA)"], ' FCFA');
+            setText('deposit-date', data["Acompte (FCFA)"] ? Utils.formatDate(data["Date Enregistrement"]) : '');
+            setText('complement1-amount', data["Complement 1"], ' FCFA');
+            setText('complement1-date', Utils.formatDate(data["Date Comp1"]));
+            setText('complement2-amount', data["Complement 2"], ' FCFA');
+            setText('complement2-date', Utils.formatDate(data["Date Comp2"]));
+            setText('remaining-amount', data["Reste à Payer (FCFA)"], ' FCFA');
+            setText('remaining-amount-payment', data["Reste à Payer (FCFA)"], ' FCFA');
+            setText('payment-status', data["Statut de la vente"]);
+
+            const statutVente = data["Statut de la vente"] || '';
+            // ✅ On mémorise le statut courant
+            this.currentStatus = statutVente;
+
+            const statusEl = document.getElementById('client-status');
+            if (statusEl) {
+                statusEl.textContent = statutVente || '-';
+                statusEl.className = 'client-status-badge';
+                statusEl.classList.add(statutVente === 'Cancel' || statutVente === 'Perdu' ? 'inactive' : 'active');
+            }
+
+            const savValue = parseFloat(
+                String(data.SAV || '0').replace(/[^\d.,-]/g, '').replace(',', '.')
+            ) || 0;
+            const guaranteeBadge = document.getElementById('guarantee-badge');
+            if (guaranteeBadge) {
+                if (savValue > 0) {
+                    guaranteeBadge.classList.remove('hidden');
+                    guaranteeBadge.title = `Client sous garantie SAV (${savValue.toLocaleString('fr-FR')} FCFA)`;
+                } else {
+                    guaranteeBadge.classList.add('hidden');
+                }
+            }
+
+            setTimeout(() => {
+                const select = document.getElementById('status-select');
+                if (select && statutVente) {
+                    select.value = statutVente;
+                    Utils.updateStatusSelectState(statutVente);
+                }
+                StatusManager.updateBadge(statutVente);
+            }, 100);
+        }
+    };
+
+    // ================================
+    // ONGLETS
+    // ================================
+    const TabManager = {
+        init() {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => this.activate(btn.dataset.tab));
+            });
+        },
+        activate(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+            const btn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+            const pane = document.getElementById(`${tabId}-tab`);
+            if (btn) btn.classList.add('active');
+            if (pane) pane.classList.add('active');
+        }
+    };
+
+    // ================================
+    // STATUT
+    // ================================
+    const StatusManager = {
+        pendingChange: null,
+        currentClientId: null,
+        currentOldStatus: null,
+
+        updateBadge(status) {
+            const badge = document.getElementById('current-status-badge');
+            const badgeText = document.getElementById('current-status-text');
+            if (!badge || !badgeText) return;
+            badgeText.textContent = status || '-';
+            badge.className = 'current-status';
+            const statusClass = {
+                'Nouvelle vente': 'nouvelle-vente',
+                'Lunette Disponible': 'lunette-disponible',
+                'Livré': 'livre',
+                'Perdu': 'perdu',
+                'Cancel': 'cancel'
+            }[status] || 'nouvelle-vente';
+            badge.classList.add(statusClass);
+            const indicator = badge.querySelector('.status-indicator');
+            if (indicator) {
+                const colors = {
+                    'nouvelle-vente': 'var(--brand-500)',
+                    'lunette-disponible': '#10b981',
+                    'livre': 'var(--brand-500)',
+                    'perdu': '#f59e0b',
+                    'cancel': '#ef4444'
+                }[statusClass];
+                if (colors) indicator.style.backgroundColor = colors;
+            }
+        },
+
+        async handleChange() {
+            const select = document.getElementById('status-select');
+            const newStatus = select.value;
+            this.currentClientId = document.getElementById('client-id').textContent;
+            // ✅ Source fiable : ClientData.currentStatus (pas le DOM)
+            this.currentOldStatus = ClientData.currentStatus || 'Non défini';
+
+            if (!this.currentClientId || this.currentClientId === '-') {
+                Utils.showMessage("ID client non trouvé", "error");
+                select.value = this.currentOldStatus;
+                return;
+            }
+
+            if (newStatus === "Livré") {
+                const remainingText = document.getElementById('remaining-amount')?.textContent || '';
+                const remaining = parseFloat(remainingText.replace(/[^\d,]/g, '').replace(',', '.')) || 0;
+                if (remaining > 0) {
+                    Utils.showMessage("Impossible de livrer : solde restant à payer", "error", 5000);
+                    setTimeout(() => PaymentManager.ouvrirModalComplement(), 100);
+                    select.value = this.currentOldStatus;
+                    return;
+                }
+                this.pendingChange = newStatus;
+                DeliveryManager.showModal();
+            } else {
+                Utils.showStatusConfirmation(
+                    this.currentOldStatus,
+                    newStatus,
+                    () => this.update(newStatus),
+                    () => { select.value = this.currentOldStatus; }
+                );
+            }
+        },
+
+        async update(newStatus, deliveryInfo = null) {
+            const select = document.getElementById('status-select');
+            const clientId = this.currentClientId;
+            const oldStatus = this.currentOldStatus;
+            const username = Utils.getCurrentUser();
+            select.disabled = true;
+            try {
+                await API.post('updateDealStatus', { clientId, oldStatus, newStatus, utilisateur: username, ...deliveryInfo });
+                const statusEl = document.getElementById('client-status');
+                const payStatus = document.getElementById('payment-status');
+                if (statusEl) statusEl.textContent = newStatus;
+                if (payStatus) payStatus.textContent = newStatus;
+                select.value = newStatus;
+                ClientData.currentStatus = newStatus;   // ✅ maj mémoire
+                this.updateBadge(newStatus);
+                Utils.updateStatusSelectState(newStatus);
+                Utils.showMessage("Statut mis à jour avec succès !", "success");
+                setTimeout(() => { ClientData.load(clientId); HistoryManager.load(clientId); }, 500);
+            } catch (error) {
+                Utils.showMessage("Erreur lors de la mise à jour", "error");
+                select.value = oldStatus;
+                this.updateBadge(oldStatus);
+                // ✅ On réapplique l'état correct (verrouillé ou non) selon l'ancien statut
+                Utils.updateStatusSelectState(oldStatus);
+            } finally {
+                // ✅ Ne PAS forcer select.disabled = false (bug corrigé)
+                // On réapplique l'état selon le statut effectif
+                Utils.updateStatusSelectState(ClientData.currentStatus || oldStatus);
+            }
+        }
+    };
+
+    // ================================
+    // PAIEMENTS
+    // ================================
+    const PaymentManager = {
+        _submitting: false,   // ✅ anti double-clic
+
+        ouvrirModalComplement() {
+            if (!Utils.hasCaisseRights()) { Utils.showMessage("Accès refusé (droits caisse requis)", "error"); return; }
+            const clientId = document.getElementById('client-id').textContent;
+            const clientName = document.getElementById('client-name').textContent;
+            const net = parseFloat(document.getElementById('net-amount').textContent.replace(/[^\d,]/g, '').replace(',', '.')) || 0;
+            const acompte = parseFloat(document.getElementById('deposit-amount-payment').textContent.replace(/[^\d,]/g, '').replace(',', '.')) || 0;
+            const comp1 = parseFloat(document.getElementById('complement1-amount').textContent.replace(/[^\d,]/g, '').replace(',', '.')) || 0;
+            const comp2 = parseFloat(document.getElementById('complement2-amount').textContent.replace(/[^\d,]/g, '').replace(',', '.')) || 0;
+            const reste = parseFloat(document.getElementById('remaining-amount').textContent.replace(/[^\d,]/g, '').replace(',', '.')) || 0;
+            const modalContainer = document.getElementById('modal-container');
+
+            if (reste <= 0) {
+                modalContainer.innerHTML = `<div class="modal-overlay active"><div class="modal"><div class="modal-header"><h3 class="modal-title">Ajout de complément</h3><button class="modal-close" onclick="Utils.closeModal()">&times;</button></div><div class="modal-body"><p>Client: <strong>${Utils.escapeHtml(clientName)}</strong> (ID: ${Utils.escapeHtml(clientId)})</p><div style="background: var(--danger-bg); padding: 1rem; border-radius: var(--r-sm); border-left: 4px solid var(--danger);"><div style="display: flex; align-items: center; gap: .5rem; color: var(--danger);"><i class="fas fa-exclamation-triangle"></i><strong>Impossible d'ajouter un complément</strong></div><p style="color: var(--text-muted); margin-top: .5rem;">Le solde est déjà réglé</p></div><div style="text-align: center; padding: 1rem; background: var(--success-bg); border-radius: var(--r-sm); margin-top: 1rem;"><p>Reste à payer</p><p style="font-size: 1.5rem; font-weight: 700; color: var(--success);">0 FCFA</p><div><i class="fas fa-check-circle" style="color: var(--success);"></i> <span style="color: var(--success); font-weight: 600;">Solde entièrement réglé</span></div></div></div><div class="modal-footer"><button class="btn btn-primary" onclick="Utils.closeModal()">Fermer</button></div></div></div>`;
+                return;
+            }
+
+            let paymentType = '';
+            let maxAmount = reste;
+            if (acompte === 0) paymentType = 'Acompte';
+            else if (comp1 === 0) paymentType = 'Complement 1';
+            else if (comp2 === 0) paymentType = 'Complement 2';
+            else { paymentType = 'Complement 2 (Addition)'; maxAmount = reste; }
+            const today = new Date().toISOString().split('T')[0];
+
+            modalContainer.innerHTML = `<div class="modal-overlay active"><div class="modal"><div class="modal-header"><h3 class="modal-title">Ajout de complément</h3><button class="modal-close" onclick="Utils.closeModal()">&times;</button></div><div class="modal-body"><p>Client: <strong>${Utils.escapeHtml(clientName)}</strong> (ID: ${Utils.escapeHtml(clientId)})</p><div style="background: var(--surface-2); padding: 1rem; border-radius: var(--r-sm); margin-bottom: 1.5rem; border-left: 4px solid var(--brand-500);"><div style="display: flex; justify-content: space-between; margin-bottom: .5rem;"><span>Net à payer:</span><strong>${net.toLocaleString('fr-FR')} FCFA</strong></div><div style="display: flex; justify-content: space-between; margin-bottom: .5rem;"><span>Déjà payé:</span><strong>${(acompte+comp1+comp2).toLocaleString('fr-FR')} FCFA</strong></div><div style="display: flex; justify-content: space-between; font-weight: 600; color: var(--brand-600); border-top: 1px solid var(--border); padding-top: .5rem;"><span>Reste à payer:</span><strong>${reste.toLocaleString('fr-FR')} FCFA</strong></div></div><div style="background: var(--success-bg); padding: 1rem; border-radius: var(--r-sm); margin-bottom: 1.5rem; text-align: center; border-left: 4px solid var(--success);"><div><i class="fas fa-info-circle" style="color: var(--success);"></i> <strong>Type de paiement: ${Utils.escapeHtml(paymentType)}</strong></div></div><form id="complementForm"><input type="hidden" id="clientId" value="${Utils.escapeHtml(clientId)}"><input type="hidden" id="paymentType" value="${Utils.escapeHtml(paymentType)}"><div class="form-group"><label class="form-label">Montant (FCFA) <span style="color: var(--text-muted); font-size: .8rem;">(Maximum: ${maxAmount.toLocaleString('fr-FR')} FCFA)</span></label><input type="number" id="complementAmount" class="form-control" placeholder="5000" required min="1" max="${maxAmount}"><div id="amountFeedback" style="font-size: .8rem; margin-top: 5px;"></div></div><div class="form-group"><label class="form-label">Date</label><input type="date" id="complementDate" class="form-control" readonly value="${today}"></div><div class="form-group"><label class="form-label">Notes</label><textarea id="complementNotes" class="form-control" rows="3" placeholder="Moyen de paiement, référence..."></textarea></div></form></div><div class="modal-footer"><button class="btn btn-secondary" onclick="Utils.closeModal()">Annuler</button><button class="btn btn-primary" onclick="PaymentManager.soumettreComplement()"><i class="fas fa-check"></i> Enregistrer ${Utils.escapeHtml(paymentType)}</button></div></div></div>`;
+
+            const amountInput = document.getElementById('complementAmount');
+            if (amountInput) {
+                amountInput.addEventListener('input', () => this.validerMontant(amountInput, maxAmount));
+                amountInput.focus();
+            }
+        },
+
+        validerMontant(input, maxAmount) {
+            const amount = parseFloat(input.value) || 0;
+            const feedback = document.getElementById('amountFeedback');
+            const submitBtn = document.querySelector('#modal-container .btn-primary');
+            if (!feedback || !submitBtn) return;
+            if (amount <= 0) {
+                feedback.innerHTML = '<span style="color: var(--text-muted);">Veuillez saisir un montant</span>';
+                submitBtn.disabled = true;
+            } else if (amount > maxAmount) {
+                feedback.innerHTML = `<span style="color: var(--danger);"><i class="fas fa-exclamation-triangle"></i> Le montant ne peut pas dépasser ${maxAmount.toLocaleString('fr-FR')} FCFA</span>`;
+                submitBtn.disabled = true;
+            } else {
+                feedback.innerHTML = `<span style="color: var(--success);"><i class="fas fa-check-circle"></i> Montant valide - Reste après paiement: ${(maxAmount-amount).toLocaleString('fr-FR')} FCFA</span>`;
+                submitBtn.disabled = false;
+            }
+        },
+
+        async soumettreComplement() {
+            if (this._submitting) return;   // ✅ anti double-clic
+            const form = document.getElementById('complementForm');
+            if (!form || !form.checkValidity()) { if (form) form.reportValidity(); return; }
+            const amount = parseFloat(document.getElementById('complementAmount').value);
+            const maxAmount = parseFloat(document.getElementById('complementAmount').max);
+            const paymentType = document.getElementById('paymentType').value;
+            if (amount > maxAmount) { Utils.showMessage("Le montant dépasse le maximum autorisé", "error"); return; }
+            const username = Utils.getCurrentUser();
+            const clientName = document.getElementById('client-name').textContent;
+            const agency = document.getElementById('agency').textContent;
+            let finalAmount = amount;
+            if (paymentType === 'Complement 2 (Addition)') {
+                const currentComp2 = parseFloat(document.getElementById('complement2-amount').textContent.replace(/[^\d,]/g, '').replace(',', '.')) || 0;
+                finalAmount = currentComp2 + amount;
+            }
+            const complementData = {
+                action: 'addComplement',
+                clientId: document.getElementById('clientId').value,
+                amount: finalAmount,
+                date: document.getElementById('complementDate').value,
+                notes: document.getElementById('complementNotes').value.trim(),
+                utilisateur: username,
+                clientName,
+                agence: agency,
+                paymentType,
+                originalAmount: amount,
+                maxAmount
+            };
+            const submitBtn = document.querySelector('#modal-container .btn-primary');
+            this._submitting = true;
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enregistrement...';
+            }
+            try {
+                await API.post('addComplement', complementData);
+                Utils.showMessage(`${paymentType} enregistré avec succès !`, "success");
+                Utils.closeModal();
+                setTimeout(() => {
+                    ClientData.load(complementData.clientId);
+                    HistoryManager.load(complementData.clientId);
+                }, 500);
+            } catch (error) {
+                Utils.showMessage("Erreur de connexion au serveur", "error");
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-check"></i> Enregistrer';
+                }
+            } finally {
+                this._submitting = false;
+            }
+        }
+    };
+
+    // ================================
+    // LIVRAISON
+    // ================================
+    const DeliveryManager = {
+        async showModal() {
+            const modalContainer = document.getElementById('modal-container');
+            modalContainer.innerHTML = `<div class="modal-overlay active"><div class="modal"><div class="modal-header"><h3 class="modal-title">Confirmation de Livraison</h3><button class="modal-close" onclick="DeliveryManager.cancel()">&times;</button></div><div class="modal-body"><p style="margin-bottom: 1.5rem;">Vous êtes sur le point de marquer ce deal comme <strong>"Livré"</strong>.</p><div class="form-group"><label for="nettoyantQuantity" class="form-label">Quantité de nettoyant</label><input type="number" id="nettoyantQuantity" class="form-control" value="1" min="0"></div><div class="form-group"><label for="etuiQuantity" class="form-label">Quantité d'étui</label><input type="number" id="etuiQuantity" class="form-control" value="1" min="0"></div><div class="form-group"><label for="etuiReference" class="form-label">Référence de l'étui</label><select id="etuiReference" class="form-control"><option value="">-- Chargement des références --</option></select></div><div id="customEtuiContainer" style="display: none;"><label for="customEtuiReference" class="form-label">Référence personnalisée</label><input type="text" id="customEtuiReference" class="form-control" placeholder="Saisissez la référence"></div></div><div class="modal-footer"><button class="btn btn-secondary" onclick="DeliveryManager.cancel()">Annuler</button><button class="btn btn-primary" onclick="DeliveryManager.confirm()">Confirmer la Livraison</button></div></div></div>`;
+            await this.loadEtuiReferences();
+            this.setupListeners();
+        },
+
+        setupListeners() {
+            const etuiQty = document.getElementById('etuiQuantity');
+            const etuiRef = document.getElementById('etuiReference');
+            const customCont = document.getElementById('customEtuiContainer');
+            if (!etuiQty || !etuiRef || !customCont) return;
+            const updateVisibility = () => {
+                customCont.style.display = (parseInt(etuiQty.value) > 0 && etuiRef.value === 'autre') ? 'block' : 'none';
+            };
+            etuiQty.addEventListener('input', updateVisibility);
+            etuiRef.addEventListener('change', updateVisibility);
+        },
+
+        async loadEtuiReferences() {
+            const clientAgencyEl = document.getElementById('agency');
+            const clientAgency = clientAgencyEl ? clientAgencyEl.textContent.trim() : '';
+            const etuiSelect = document.getElementById('etuiReference');
+            if (!etuiSelect) return;
+            if (!clientAgency) {
+                etuiSelect.innerHTML = '<option value="">Agence non définie</option>';
+                return;
+            }
+            try {
+                const data = await API.get('stocketuis');
+                etuiSelect.innerHTML = '<option value="">-- Sélectionnez une référence --</option>';
+                if (data.success && data.data?.rows) {
+                    const filtered = data.data.rows
+                        .filter(row => row && row.length >= 2 && row[0] && row[1] && String(row[1]).toLowerCase() === clientAgency.toLowerCase())
+                        .map(row => row[0])
+                        .filter((v, i, a) => a.indexOf(v) === i);
+                    filtered.sort().forEach(etui => {
+                        const option = document.createElement('option');
+                        option.value = etui;
+                        option.textContent = etui;
+                        etuiSelect.appendChild(option);
+                    });
+                    const autre = document.createElement('option');
+                    autre.value = 'autre';
+                    autre.textContent = 'Autre';
+                    etuiSelect.appendChild(autre);
+                }
+            } catch (error) {
+                console.error('Erreur étuis:', error);
+                etuiSelect.innerHTML = '<option value="">Erreur de chargement</option>';
+            }
+        },
+
+        cancel() {
+            Utils.closeModal();
+            const select = document.getElementById('status-select');
+            if (select && StatusManager.currentOldStatus) select.value = StatusManager.currentOldStatus;
+            StatusManager.pendingChange = null;
+        },
+
+        confirm() {
+            // ✅ Math.max(0, ...) protège contre les valeurs négatives
+            const nettoyantQty = Math.max(0, parseInt(document.getElementById('nettoyantQuantity').value) || 0);
+            const etuiQty = Math.max(0, parseInt(document.getElementById('etuiQuantity').value) || 0);
+            let etuiRef = document.getElementById('etuiReference').value;
+            if (etuiQty > 0) {
+                if (etuiRef === 'autre') {
+                    etuiRef = document.getElementById('customEtuiReference')?.value;
+                    if (!etuiRef || etuiRef.trim() === '') {
+                        Utils.showMessage("Veuillez saisir la référence de l'étui", "error");
+                        return;
+                    }
+                } else if (!etuiRef || etuiRef === '') {
+                    Utils.showMessage("Veuillez sélectionner une référence d'étui", "error");
+                    return;
+                }
+            } else {
+                etuiRef = '';
+            }
+            Utils.closeModal();
+            StatusManager.update(StatusManager.pendingChange, {
+                nettoyantQuantity: nettoyantQty,
+                etuiQuantity: etuiQty,
+                etuiReference: etuiRef
+            });
+        }
+    };
+
+    // ================================
+    // APPELS
+    // ================================
+    const CallManager = {
+        currentCallData: null,
+
+        initier() {
+            const phoneEl = document.getElementById('client-phone');
+            if (!phoneEl) return;
+            const rawNumber = phoneEl.textContent.trim();
+            const cleaned = Utils.cleanPhoneNumber(rawNumber);
+            if (!cleaned) { Utils.showMessage('Numéro de téléphone invalide ou non disponible', 'error'); return; }
+            this.currentCallData = {
+                phoneNumber: cleaned,
+                clientId: document.getElementById('client-id')?.textContent || 'N/A',
+                username: Utils.getCurrentUser() || 'Utilisateur inconnu',
+                timestamp: Date.now()
+            };
+            const confirmEl = document.getElementById('confirmPhoneNumber');
+            if (confirmEl) confirmEl.textContent = Utils.formatPhoneNumber(cleaned);
+            document.getElementById('callConfirmationModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        },
+
+        confirmer() {
+            if (!this.currentCallData?.phoneNumber) return;
+            localStorage.setItem('pendingCallLog', JSON.stringify(this.currentCallData));
+            window.location.href = `tel:${this.currentCallData.phoneNumber}`;
+            this.annuler();
+            setTimeout(() => this.ouvrirConsignation(), CONFIG.CALL.AUTO_LOG_DELAY);
+        },
+
+        annuler() {
+            const modal = document.getElementById('callConfirmationModal');
+            if (modal) modal.classList.remove('active');
+            document.body.style.overflow = '';
+            this.currentCallData = null;
+        },
+
+        ouvrirConsignation() {
+            const stored = localStorage.getItem('pendingCallLog');
+            if (!stored) return;
+            const callInfo = JSON.parse(stored);
+            const isRecent = (Date.now() - callInfo.timestamp) <= CONFIG.CALL.MAX_LOG_TIME;
+            if (isRecent) {
+                document.getElementById('logClientId').value = callInfo.clientId;
+                document.getElementById('logUser').value = callInfo.username;
+                document.getElementById('logPhoneNumber').value = Utils.formatPhoneNumber(callInfo.phoneNumber);
+                document.getElementById('logCallModal').classList.add('active');
+                document.body.style.overflow = 'hidden';
+                setTimeout(() => document.getElementById('logNote')?.focus(), 100);
+            } else {
+                localStorage.removeItem('pendingCallLog');
+            }
+        },
+
+        fermerConsignation() {
+            document.getElementById('logCallModal').classList.remove('active');
+            document.body.style.overflow = '';
+            document.getElementById('logNote').value = '';
+            localStorage.removeItem('pendingCallLog');
+        },
+
+        async sauvegarderConsignation() {
+            const note = document.getElementById('logNote').value.trim();
+            if (note.length < CONFIG.CALL.MIN_NOTE_LENGTH) {
+                Utils.showMessage(`Note d'au moins ${CONFIG.CALL.MIN_NOTE_LENGTH} caractères`, "warning");
+                document.getElementById('logNote').focus();
+                return;
+            }
+            const logData = {
+                action: 'logCall',
+                clientId: document.getElementById('logClientId').value,
+                user: document.getElementById('logUser').value,
+                phoneNumber: Utils.cleanPhoneNumber(document.getElementById('logPhoneNumber').value),
+                note: note,
+                timestamp: new Date().toISOString()
+            };
+            const saveBtn = document.getElementById('saveLogBtn');
+            const originalText = saveBtn.innerHTML;
+            saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enregistrement...';
+            saveBtn.disabled = true;
+            try {
+                await API.post('logCall', logData);
+                Utils.showMessage('Appel consigné avec succès!', 'success');
+                this.fermerConsignation();
+            } catch (error) {
+                Utils.showMessage("Erreur lors de l'enregistrement", 'error');
+            } finally {
+                saveBtn.innerHTML = originalText;
+                saveBtn.disabled = false;
+                localStorage.removeItem('pendingCallLog');
+            }
+        }
+    };
+
+    // ================================
+    // IMPRESSION PDF
+    // ================================
+    const ImpressionManager = {
+        async generer() {
+            const clientId = document.getElementById('client-id')?.textContent;
+            if (!clientId || clientId === '-') {
+                Utils.showMessage("ID client introuvable pour l'impression", "error");
+                return;
+            }
+            const token = API.getToken();
+            if (!token) {
+                Utils.showMessage("Session expirée, veuillez vous reconnecter", "error");
+                Utils.redirectToLogin();
+                return;
+            }
+
+            try {
+                this.showLoadingIndicator('Génération du PDF en cours...');
+
+                try {
+                    await fetch(`${CONFIG.API_BASE}?action=addrecu`, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ clientId, token })
+                    });
+                } catch (e) {
+                    console.warn('POST addrecu (no-cors) - pas de feedback direct possible', e);
+                }
+
+                await new Promise(resolve => setTimeout(resolve, 2000));
+
+                let attempts = 0;
+                const maxAttempts = 6;
+                let finalUrl = null;
+                let lastMessage = '';
+
+                while (attempts < maxAttempts && !finalUrl) {
+                    attempts++;
+                    try {
+                        const resp = await fetch(`${CONFIG.API_BASE}?action=getrecucaissepdf&token=${encodeURIComponent(token)}&_=${Date.now()}`);
+                        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                        const result = await resp.json();
+
+                        const isSuccess = result.success === true || result.succes === true;
+                        const msg = (result.message || '').toLowerCase();
+
+                        if (isSuccess && result.data?.pdfUrl) {
+                            finalUrl = result.data.pdfUrl;
+                            break;
+                        }
+                        if (msg.includes('en cours de génération')) {
+                            lastMessage = "PDF en cours de génération...";
+                            await new Promise(r => setTimeout(r, 2000));
+                            continue;
+                        }
+                        if (result.success === false) {
+                            throw new Error(result.message || "Erreur serveur");
+                        }
+                        await new Promise(r => setTimeout(r, 2000));
+                    } catch (e) {
+                        console.warn(`Tentative ${attempts} échouée:`, e.message);
+                        lastMessage = e.message;
+                        await new Promise(r => setTimeout(r, 2000));
+                    }
+                }
+
+                this.hideLoadingIndicator();
+
+                if (finalUrl) {
+                    window.open(finalUrl, '_blank');
+                    Utils.showMessage("PDF généré avec succès ! Ouverture dans un nouvel onglet.", "success");
+                } else {
+                    Utils.showMessage(lastMessage || "Le PDF n'a pas pu être récupéré après plusieurs tentatives.", "warning");
+                }
+
+            } catch (error) {
+                console.error("Erreur génération PDF:", error);
+                this.hideLoadingIndicator();
+                Utils.showMessage("Erreur lors de la génération du PDF: " + error.message, "error");
+            }
+        },
+
+        showLoadingIndicator(message) {
+            this.hideLoadingIndicator();
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'pdf-loading-indicator';
+            loadingDiv.style.cssText = `
+                position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+                background: rgba(15,23,42,0.75); display: flex; flex-direction: column;
+                justify-content: center; align-items: center; z-index: 10000;
+                backdrop-filter: blur(8px);
+            `;
+            loadingDiv.innerHTML = `
+                <div style="background: white; padding: 30px; border-radius: 16px; text-align: center; color: #333; box-shadow: 0 20px 60px rgba(0,0,0,.3);">
+                    <div style="margin-bottom: 15px;">
+                        <div style="width: 2.5rem; height: 2.5rem; border: 3px solid #6366f1; border-right-color: transparent;
+                            border-radius: 50%; margin: 0 auto; animation: spin 1s linear infinite;"></div>
+                    </div>
+                    <div style="font-size: 16px; font-weight: 700; margin-bottom: 10px; color: #0f172a;">${Utils.escapeHtml(message)}</div>
+                    <div style="font-size: 12px; color: #64748b;">Veuillez patienter...</div>
+                    <style>@keyframes spin { to { transform: rotate(360deg); } }</style>
+                </div>
+            `;
+            document.body.appendChild(loadingDiv);
+        },
+
+        hideLoadingIndicator() {
+            const el = document.getElementById('pdf-loading-indicator');
+            if (el) el.remove();
+        }
+    };
+
+    // ================================
+    // NAVIGATION / THEME / SIDEBAR
+    // ================================
+    function toggleNavSub(el) {
+        const isOpen = el.classList.contains('open');
+        document.querySelectorAll('.nav-item.open').forEach(i => i.classList.remove('open'));
+        if (!isOpen) el.classList.add('open');
+    }
+    window.toggleNavSub = toggleNavSub;
+
+    function initTheme() {
+        try {
+            const saved = localStorage.getItem('visiopro-theme') || 'auto';
+            applyTheme(saved);
+            const tt = document.getElementById('themeToggle');
+            if (tt && !tt.dataset.bound) {
+                tt.dataset.bound = '1';
+                tt.addEventListener('click', () => {
+                    const cur = document.documentElement.getAttribute('data-theme') || 'light';
+                    const next = cur === 'dark' ? 'light' : 'dark';
+                    applyTheme(next);
+                    localStorage.setItem('visiopro-theme', next);
+                });
+            }
+            // ✅ Suit le thème système si 'auto'
+            const mq = window.matchMedia('(prefers-color-scheme: dark)');
+            const onSchemeChange = () => {
+                if ((localStorage.getItem('visiopro-theme') || 'auto') === 'auto') applyTheme('auto');
+            };
+            if (mq.addEventListener) mq.addEventListener('change', onSchemeChange);
+            else if (mq.addListener) mq.addListener(onSchemeChange);
+        } catch (e) {
+            console.warn('initTheme a échoué:', e);
+        }
+    }
+    function applyTheme(theme) {
+        if (theme === 'auto') {
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            theme = prefersDark ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', theme);
+        const icon = document.querySelector('#themeToggle i');
+        if (icon) icon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+    }
+
+    function initSidebar() {
+        const app = document.getElementById('app');
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebarBackdrop');
+        const btnMenu = document.getElementById('btnMenu');
+        if (!app || !sidebar || !btnMenu) return;
+        btnMenu.addEventListener('click', () => {
+            if (window.innerWidth <= 768) {
+                sidebar.classList.toggle('open');
+                backdrop?.classList.toggle('open');
+            } else {
+                app.classList.toggle('sidebar-collapsed');
+                localStorage.setItem('visiopro-sidebar-collapsed', app.classList.contains('sidebar-collapsed'));
+            }
+        });
+        backdrop?.addEventListener('click', () => {
+            sidebar.classList.remove('open');
+            backdrop.classList.remove('open');
+        });
+        if (localStorage.getItem('visiopro-sidebar-collapsed') === 'true' && window.innerWidth > 768) {
+            app.classList.add('sidebar-collapsed');
+        }
+        // ✅ Ferme le drawer mobile au clic sur un lien
+        sidebar.querySelectorAll('a, .nav-item').forEach(el => {
+            el.addEventListener('click', () => {
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.remove('open');
+                    backdrop?.classList.remove('open');
+                }
+            });
+        });
+    }
+
+    function handleLogout() {
+        sessionStorage.clear();
+        localStorage.removeItem("utilisateur");
+        localStorage.removeItem("token");
+        localStorage.removeItem("apiToken");
+        localStorage.removeItem(CONFIG.SESSION_KEYS.SELECTED_CLIENT); // ✅ nettoyage
+        window.location.href = "code.html";
+    }
+
+    // ================================
+    // POINT D'ENTRÉE PRINCIPAL
+    // ================================
+    const App = {
+        init() {
+            const username = Utils.getCurrentUser();
+            if (!username) { Utils.redirectToLogin(); return; }
+
+            const userNameSidebar = document.getElementById('username-display-sidebar');
+            if (userNameSidebar) userNameSidebar.textContent = username;
+
+            const profileImg = document.getElementById('profile-img');
+            if (profileImg) {
+                const savedPhoto = sessionStorage.getItem('userPhoto');
+                profileImg.src = savedPhoto
+                    ? savedPhoto
+                    : `https://ui-avatars.com/api/?name=${encodeURIComponent(username)}&background=4f46e5&color=fff&bold=true`;
+            }
+
+            const userChip = document.getElementById('userChip');
+            if (userChip && !userChip.dataset.bound) {
+                userChip.dataset.bound = '1';
+                userChip.addEventListener('click', () => {
+                    sessionStorage.setItem('returnAfterParams', window.location.href);
+                    window.location.href = 'Parametres.html';
+                });
+                userChip.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        sessionStorage.setItem('returnAfterParams', window.location.href);
+                        window.location.href = 'Parametres.html';
+                    }
+                });
+            }
+
+            const lb = document.getElementById('logout-btn');
+            if (lb && !lb.dataset.bound) {
+                lb.dataset.bound = '1';
+                lb.addEventListener('click', handleLogout);
+            }
+
+            TabManager.init();
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlId = urlParams.get('id');
+            ClientData.load(urlId);
+
+            setTimeout(() => CallManager.ouvrirConsignation(), 1000);
+
+            document.getElementById('status-select')?.addEventListener('change', () => StatusManager.handleChange());
+        },
+
+        navigation: { retour: () => window.location.href = 'Accueil.html' },
+        telephone: CallManager,
+        paiement: PaymentManager,
+        impression: ImpressionManager
+    };
+
+    // ================================
+    // FONCTION D'IMPRESSION EXPOSÉE GLOBALEMENT
+    // ================================
+    async function printClientDetails() {
+        try {
+            if (!App?.impression?.generer) {
+                console.error('ImpressionManager non disponible');
+                Utils.showMessage("Erreur interne : module d'impression indisponible", "error");
+                return;
+            }
+            await App.impression.generer();
+        } catch (e) {
+            console.error('printClientDetails error:', e);
+            Utils.showMessage("Erreur lors de l'impression: " + e.message, "error");
+        }
+    }
+
+    // ================================
+    // EXPOSITION GLOBALE
+    // ================================
+    window.App = App;
+    window.app = App;
+    window.Utils = Utils;
+    window.API = API;
+    window.ClientData = ClientData;
+    window.StatusManager = StatusManager;
+    window.PaymentManager = PaymentManager;
+    window.DeliveryManager = DeliveryManager;
+    window.CallManager = CallManager;
+    window.ImpressionManager = ImpressionManager;
+    window.HistoryManager = HistoryManager;
+    window.TabManager = TabManager;
+    window.printClientDetails = printClientDetails;
+
+    // ================================
+    // DÉMARRAGE
+    // ================================
+    document.addEventListener('DOMContentLoaded', () => {
+        try {
+            initTheme();
+            initSidebar();
+            App.init();
+        } catch (e) {
+            console.error('Erreur au démarrage:', e);
+            Utils.showMessage("Erreur au démarrage de la page: " + e.message, "error", 6000);
+        }
+    });
+})();
+</script>
+<script src="visiopro-effects.js"></script>
+</body>
+</html>
