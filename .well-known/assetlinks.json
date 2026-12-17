@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.monespasse.twa",
+    "sha256_cert_fingerprints": ["C0:B2:71:98:8E:59:E1:3E:5C:04:7C:0B:8C:A5:93:80:7C:9D:40:E5:69:49:35:79:69:FF:38:9D:30:E1:E5:6A"]
+  }
+}]
