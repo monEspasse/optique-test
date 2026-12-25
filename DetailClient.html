@@ -2783,9 +2783,26 @@ html[data-theme="dark"] .guarantee-badge {
 
             const urlParams = new URLSearchParams(window.location.search);
             const urlId = urlParams.get('id');
-            ClientData.load(urlId);
+            const demande = urlParams.get('statut');
+            const chargement = ClientData.load(urlId);
 
-            setTimeout(() => CallManager.ouvrirConsignation(), 1000);
+            if (['Lunette Disponible', 'Livré'].includes(demande)) {
+                // Venu du scan : retirer le paramètre pour ne pas relancer à l'actualisation
+                urlParams.delete('statut');
+                history.replaceState(null, '', '?' + urlParams.toString());
+                Promise.resolve(chargement).then(() => setTimeout(() => {
+                    const actuel = ClientData.currentStatus;
+                    if (actuel === null) return; // client non chargé
+                    if (['Livré', 'Perdu', 'Cancel', demande].includes(actuel)) {
+                        Utils.showMessage('Changement impossible : statut actuel « ' + actuel + ' »', 'error', 5000);
+                        return;
+                    }
+                    document.getElementById('status-select').value = demande;
+                    StatusManager.handleChange();
+                }, 300));
+            } else {
+                setTimeout(() => CallManager.ouvrirConsignation(), 1000);
+            }
 
             document.getElementById('status-select')?.addEventListener('change', () => StatusManager.handleChange());
         },
