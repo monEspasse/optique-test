@@ -4249,17 +4249,55 @@
     });
     </script>
 <style>
-#scanDialog{width:min(92vw,420px);border:0;border-radius:14px;padding:20px;background:var(--surface,#fff);color:var(--text,#111)}
-#scanDialog::backdrop{background:rgba(0,0,0,.6)}
-#scanDialog button{width:100%;margin-top:10px;padding:13px;border-radius:8px;border:1px solid #8886;background:transparent;color:inherit;font:inherit;cursor:pointer}
-#scanDialog button.go{background:#4f46e5;border-color:#4f46e5;color:#fff}
+#scanDialog{width:min(94vw,400px);max-height:92dvh;border:0;border-radius:24px;padding:0;overflow:auto;background:var(--surface,#fff);color:var(--text,#141433);box-shadow:0 24px 70px #0007}
+#scanDialog::backdrop{background:#0b0a24b3;backdrop-filter:blur(5px)}
+#scanDialog[open]{animation:scanIn .25s ease-out}
+@keyframes scanIn{from{opacity:0;transform:translateY(24px)}}
+.scan-head{display:flex;align-items:center;gap:12px;padding:18px 20px;background:linear-gradient(135deg,#312e81,#4f46e5);color:#fff}
+.scan-head>i{font-size:26px}
+.scan-head h3{margin:0;font-size:1.05rem;color:inherit;flex:1}
+#scanClose{width:36px;height:36px;border:0;border-radius:50%;background:#fff2;color:#fff;font-size:22px;cursor:pointer}
+.scan-body{padding:18px 20px 20px}
+#scanView{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;background:#0b0a24}
+#scanReader video{width:100%!important;height:100%!important;object-fit:cover}
+#scanReader{height:100%}
+.scan-frame{position:absolute;inset:14%;pointer-events:none;--c:#fff 3px,transparent 3px;background:
+ linear-gradient(to right,var(--c)) 0 0,linear-gradient(to bottom,var(--c)) 0 0,linear-gradient(to left,var(--c)) 100% 0,linear-gradient(to bottom,var(--c)) 100% 0,
+ linear-gradient(to right,var(--c)) 0 100%,linear-gradient(to top,var(--c)) 0 100%,linear-gradient(to left,var(--c)) 100% 100%,linear-gradient(to top,var(--c)) 100% 100%;
+ background-size:34px 34px;background-repeat:no-repeat}
+.scan-frame::after{content:"";position:absolute;left:4%;right:4%;top:0;height:2px;background:#34d399;box-shadow:0 0 14px 3px #34d399;animation:scanLine 2s ease-in-out infinite alternate}
+@keyframes scanLine{to{top:100%}}
+#scanMsg{margin:14px 0 0;text-align:center;font-size:.92rem;line-height:1.5}
+#scanCard{text-align:center}
+#scanCard h4{margin:0;font-size:1.3rem;color:inherit}
+#scanCard small{opacity:.65;overflow-wrap:anywhere}
+.scan-steps{display:flex;list-style:none;margin:20px 0 4px;padding:0}
+.scan-steps li{flex:1;position:relative;font-size:.75rem;opacity:.5}
+.scan-steps li::before{content:"";display:block;box-sizing:border-box;width:18px;height:18px;margin:0 auto 7px;border-radius:50%;border:3px solid currentColor;background:var(--surface,#fff);position:relative;z-index:1}
+.scan-steps li+li::after{content:"";position:absolute;top:8px;right:50%;width:100%;height:2px;background:currentColor}
+.scan-steps li.on{opacity:1;color:#10b981;font-weight:700}
+.scan-steps li.on::before{background:#10b981;border-color:#10b981}
+.scan-note{margin-top:16px;padding:12px;border-radius:12px;background:#f59e0b22;border:1px solid #f59e0b88;font-size:.9rem}
+#scanActions button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:10px;padding:14px;border-radius:14px;border:1px solid #8885;background:transparent;color:inherit;font:600 .95rem/1.2 inherit;font-family:inherit;cursor:pointer}
+#scanActions button.dispo{background:#4f46e5;border-color:#4f46e5;color:#fff}
+#scanActions button.livre{background:#047857;border-color:#047857;color:#fff}
+#scanDialog button:active{transform:scale(.98)}
+#scanDialog button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+@media(max-width:520px){#scanDialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:24px 24px 0 0}#scanView{max-height:52dvh;width:100%}}
+@media(prefers-reduced-motion:reduce){#scanDialog[open],.scan-frame::after{animation:none}}
 </style>
-<dialog id="scanDialog">
-  <h3>Scanner un client</h3>
-  <p id="scanMsg" role="status"></p>
-  <div id="scanReader"></div>
-  <div id="scanActions"></div>
-  <button id="scanClose">Fermer</button>
+<dialog id="scanDialog" aria-labelledby="scanTitle">
+  <div class="scan-head">
+    <i class="fas fa-qrcode" aria-hidden="true"></i>
+    <h3 id="scanTitle">Scanner un client</h3>
+    <button id="scanClose" aria-label="Fermer">&times;</button>
+  </div>
+  <div class="scan-body">
+    <div id="scanView"><div id="scanReader"></div><div class="scan-frame"></div></div>
+    <div id="scanCard" hidden></div>
+    <p id="scanMsg" role="status"></p>
+    <div id="scanActions"></div>
+  </div>
 </dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
 <script>
@@ -4280,23 +4318,50 @@
         try { return new URL(t).searchParams.get('id') || t; } catch (e) { return t; }
     }
 
-    function bouton(libelle, classe, action) {
+    function bouton(libelle, classe, icone, action) {
         const b = document.createElement('button');
-        b.textContent = libelle; b.className = classe; b.onclick = action;
+        b.innerHTML = '<i class="fas ' + icone + '" aria-hidden="true"></i>';
+        b.append(libelle); b.className = classe; b.onclick = action;
         actions.appendChild(b);
+    }
+
+    function ajouter(parent, balise, texte, classe) {
+        const el = document.createElement(balise);
+        el.textContent = texte; if (classe) el.className = classe;
+        parent.appendChild(el);
+        return el;
+    }
+
+    function fiche(nom, id, statut) {
+        const carte = $('scanCard');
+        carte.innerHTML = ''; carte.hidden = false;
+        ajouter(carte, 'h4', nom);
+        ajouter(carte, 'small', id);
+        const etapes = ['Nouvelle vente', 'Lunette Disponible', 'Livré'];
+        if (etapes.includes(statut)) {
+            const liste = ajouter(carte, 'ol', '', 'scan-steps');
+            etapes.forEach((e, k) => {
+                const li = ajouter(liste, 'li', e, k <= etapes.indexOf(statut) ? 'on' : '');
+                if (e === statut) li.setAttribute('aria-current', 'step');
+            });
+        } else {
+            ajouter(carte, 'div', 'Statut actuel : ' + (statut || 'non défini'), 'scan-note');
+        }
     }
 
     async function demarrer() {
         await stop();
         const n = ++session;
         actions.innerHTML = '';
+        $('scanCard').hidden = true;
+        $('scanView').hidden = false;
         msg.textContent = 'Placez le QR code devant la caméra.';
         if (!dialog.open) dialog.showModal();
         try {
             const s = new Html5Qrcode('scanReader');
             scanner = s;
             let lu = false;
-            starting = s.start({ facingMode: 'environment' }, { fps: 10, qrbox: 220 }, async texte => {
+            starting = s.start({ facingMode: 'environment' }, { fps: 10 }, async texte => {
                 if (lu) return;
                 lu = true;
                 await stop();
@@ -4305,36 +4370,43 @@
             await starting;
         } catch (e) {
             scanner = null;
+            $('scanView').hidden = true;
             msg.textContent = "Caméra inaccessible. Autorisez son accès et ouvrez la page en HTTPS.";
         }
     }
 
     async function chercher(id, n) {
-        msg.textContent = 'Recherche de ' + id + '…';
+        $('scanView').hidden = true;
+        msg.textContent = 'Recherche du client…';
         try {
-            const r = await apiCall('getclientdetails&clientId=' + encodeURIComponent(id));
+            // GET simple, sans en-tête : Apps Script ne répond pas à la pré-vérification CORS
+            const reponse = await fetch(CONFIG.API_BASE + '?action=getclientdetails&clientId=' + encodeURIComponent(id)
+                + '&token=' + encodeURIComponent(sessionStorage.getItem('apiToken') || ''), { cache: 'no-store' });
+            const r = await reponse.json();
             if (n !== session) return;
             if (!r.success) {
                 msg.textContent = id + ' : ' + r.message;
             } else {
                 const statut = String(r.data['Statut de la vente'] || '').trim();
-                msg.textContent = (r.data['Nom Complet Client'] || id) + ' (statut : ' + (statut || 'non défini') + ')';
+                fiche(r.data['Nom Complet Client'] || 'Client', id, statut);
+                msg.textContent = '';
                 if (statut === 'Livré') {
-                    msg.textContent += '. Déjà livré : modification impossible.';
+                    msg.textContent = 'Commande déjà livrée : modification impossible.';
                 } else if (statut === 'Perdu' || statut === 'Cancel') {
-                    msg.textContent += '. Statut verrouillé : modification impossible.';
+                    msg.textContent = 'Statut verrouillé : modification impossible.';
                 } else {
                     const choix = statut === 'Lunette Disponible' ? ['Livré'] : ['Lunette Disponible', 'Livré'];
-                    choix.forEach(c => bouton('Mettre en « ' + c + ' »', 'go', () => {
+                    choix.forEach(c => bouton('Mettre en « ' + c + ' »', c === 'Livré' ? 'livre' : 'dispo', c === 'Livré' ? 'fa-check' : 'fa-glasses', () => {
                         window.location.href = 'DetailClient.html?id=' + encodeURIComponent(id) + '&statut=' + encodeURIComponent(c);
                     }));
                 }
             }
         } catch (e) {
             if (n !== session) return;
-            msg.textContent = 'Erreur réseau. Réessayez.';
+            console.error('Scan :', e);
+            msg.textContent = 'Recherche impossible : ' + e.message;
         }
-        bouton('Scanner un autre code', '', demarrer);
+        bouton('Scanner un autre code', '', 'fa-redo', demarrer);
     }
 
     $('scanBtn').addEventListener('click', demarrer);
