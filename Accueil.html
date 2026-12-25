@@ -1685,6 +1685,28 @@
         .date-field input { width: 100%; min-width: 0; }
         .card-head .search-box { width: 100%; }
     }
+
+    /* ===== Mobile : barres haut et bas figées, seul le contenu défile ===== */
+    @media (max-width: 768px) {
+        html, body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior: none; }
+        .app {
+            height: 100vh; height: 100dvh; min-height: 0;
+            /* minmax(0,…) empêche le tableau d'élargir toute la page */
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: calc(var(--header-h) + env(safe-area-inset-top, 0px)) minmax(0, 1fr);
+        }
+        .app.sidebar-collapsed { grid-template-columns: minmax(0, 1fr); }
+        .header { position: relative; min-width: 0; padding: env(safe-area-inset-top, 0px) var(--s-2) 0; gap: var(--s-2); }
+        .breadcrumb { min-width: 0; white-space: nowrap; overflow: hidden; }
+        .breadcrumb > :not(.current) { display: none; }
+        .breadcrumb .current { overflow: hidden; text-overflow: ellipsis; }
+        .main {
+            min-width: 0; min-height: 0; max-height: none;
+            overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+            padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
+        }
+        .sidebar { height: 100dvh; }
+    }
     </style>
     </head>
     <body>
