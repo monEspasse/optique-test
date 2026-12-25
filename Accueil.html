@@ -1,4 +1,4 @@
-    <!DOCTYPE html>
+<!DOCTYPE html>
     <html lang="fr">
     <head>
     <meta charset="UTF-8">
@@ -1795,6 +1795,9 @@
             </button>
     
             <div class="header-actions">
+                <button class="btn-header" id="scanBtn" title="Scanner un QR client" aria-label="Scanner un QR client">
+                    <i class="fas fa-qrcode"></i>
+                </button>
                 <button class="btn-header" id="themeToggle" title="Thème" aria-label="Changer le thème">
                     <i class="fas fa-moon"></i>
                 </button>
@@ -4245,6 +4248,100 @@
         if (inactivityTimer) clearTimeout(inactivityTimer);
     });
     </script>
+<style>
+#scanDialog{width:min(92vw,420px);border:0;border-radius:14px;padding:20px;background:var(--surface,#fff);color:var(--text,#111)}
+#scanDialog::backdrop{background:rgba(0,0,0,.6)}
+#scanDialog button{width:100%;margin-top:10px;padding:13px;border-radius:8px;border:1px solid #8886;background:transparent;color:inherit;font:inherit;cursor:pointer}
+#scanDialog button.go{background:#4f46e5;border-color:#4f46e5;color:#fff}
+</style>
+<dialog id="scanDialog">
+  <h3>Scanner un client</h3>
+  <p id="scanMsg" role="status"></p>
+  <div id="scanReader"></div>
+  <div id="scanActions"></div>
+  <button id="scanClose">Fermer</button>
+</dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script>
+(() => {
+    const $ = id => document.getElementById(id);
+    const dialog = $('scanDialog'), msg = $('scanMsg'), actions = $('scanActions');
+    let scanner = null, starting = null, session = 0;
+
+    async function stop() {
+        const s = scanner; scanner = null;
+        if (!s) return;
+        try { await starting; await s.stop(); s.clear(); } catch (e) {}
+    }
+
+    // Accepte un ID seul ou une URL contenant ?id=
+    function lireId(texte) {
+        const t = texte.trim();
+        try { return new URL(t).searchParams.get('id') || t; } catch (e) { return t; }
+    }
+
+    function bouton(libelle, classe, action) {
+        const b = document.createElement('button');
+        b.textContent = libelle; b.className = classe; b.onclick = action;
+        actions.appendChild(b);
+    }
+
+    async function demarrer() {
+        await stop();
+        const n = ++session;
+        actions.innerHTML = '';
+        msg.textContent = 'Placez le QR code devant la caméra.';
+        if (!dialog.open) dialog.showModal();
+        try {
+            const s = new Html5Qrcode('scanReader');
+            scanner = s;
+            let lu = false;
+            starting = s.start({ facingMode: 'environment' }, { fps: 10, qrbox: 220 }, async texte => {
+                if (lu) return;
+                lu = true;
+                await stop();
+                chercher(lireId(texte), n);
+            });
+            await starting;
+        } catch (e) {
+            scanner = null;
+            msg.textContent = "Caméra inaccessible. Autorisez son accès et ouvrez la page en HTTPS.";
+        }
+    }
+
+    async function chercher(id, n) {
+        msg.textContent = 'Recherche de ' + id + '…';
+        try {
+            const r = await apiCall('getclientdetails&clientId=' + encodeURIComponent(id));
+            if (n !== session) return;
+            if (!r.success) {
+                msg.textContent = id + ' : ' + r.message;
+            } else {
+                const statut = String(r.data['Statut de la vente'] || '').trim();
+                msg.textContent = (r.data['Nom Complet Client'] || id) + ' (statut : ' + (statut || 'non défini') + ')';
+                if (statut === 'Livré') {
+                    msg.textContent += '. Déjà livré : modification impossible.';
+                } else if (statut === 'Perdu' || statut === 'Cancel') {
+                    msg.textContent += '. Statut verrouillé : modification impossible.';
+                } else {
+                    const choix = statut === 'Lunette Disponible' ? ['Livré'] : ['Lunette Disponible', 'Livré'];
+                    choix.forEach(c => bouton('Mettre en « ' + c + ' »', 'go', () => {
+                        window.location.href = 'DetailClient.html?id=' + encodeURIComponent(id) + '&statut=' + encodeURIComponent(c);
+                    }));
+                }
+            }
+        } catch (e) {
+            if (n !== session) return;
+            msg.textContent = 'Erreur réseau. Réessayez.';
+        }
+        bouton('Scanner un autre code', '', demarrer);
+    }
+
+    $('scanBtn').addEventListener('click', demarrer);
+    $('scanClose').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => { if (!dialog.open) { session++; stop(); } });
+})();
+</script>
 <script src="visiopro-effects.js"></script>
     </body>
     </html>
